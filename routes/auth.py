@@ -29,6 +29,8 @@ import ratelimit
 from permissions import require_admin
 from email_codes import issue_code, check_code
 from email_service import email_enabled, send_email
+from timeutil import subscription_expired
+import avatar as avatar_img
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 log = logging.getLogger("auth")
@@ -182,6 +184,8 @@ def login(
             raise HTTPException(403, "Tu cuenta está pendiente de aprobación por tu entrenador.")
         if user.status == "suspended":
             raise HTTPException(403, "Tu suscripción está cancelada. Contacta con tu entrenador.")
+        if subscription_expired(user):
+            raise HTTPException(403, "Tu suscripción ha caducado. Habla con tu entrenadora para renovarla.")
 
     return {"access_token": token_for(user), "token_type": "bearer"}
 
@@ -207,6 +211,38 @@ def update_me(
             continue
         setattr(current_user, field, value)
 
+    db.commit()
+    db.refresh(current_user)
+    return current_user
+
+
+# ─── FOTO DE PERFIL ─────────────────────────────────────
+class AvatarIn(BaseModel):
+    image: str = Field(..., max_length=12_000_000)  # foto en base64 (con o sin "data:image/...;base64,")
+
+
+@router.put("/me/avatar", response_model=UserOut)
+def set_avatar(
+    data: AvatarIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Guarda la foto de perfil: se recorta en cuadrado y se reduce a 256×256 para que ocupe poco."""
+    try:
+        current_user.avatar = avatar_img.normalize(data.image)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    db.commit()
+    db.refresh(current_user)
+    return current_user
+
+
+@router.delete("/me/avatar", response_model=UserOut)
+def delete_avatar(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    current_user.avatar = None
     db.commit()
     db.refresh(current_user)
     return current_user

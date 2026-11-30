@@ -12,7 +12,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -91,11 +91,16 @@ def _routine_name(a: Assignment) -> str:
     return a.routine.name if a.routine else "Rutina"
 
 
+def _subscription_ok(today: date):
+    """Clientes sin fecha de fin o con la suscripción aún vigente (a los caducados no se les escribe)."""
+    return or_(User.subscription_until.is_(None), User.subscription_until >= today)
+
+
 def _clients_today(db: Session, today: date):
     return (
         db.query(User)
         .filter(User.role != "admin", User.status == "active", User.email_verified.is_(True),
-                User.email_reminders.is_(True))
+                User.email_reminders.is_(True), _subscription_ok(today))
         .join(Assignment, Assignment.assigned_to_id == User.id)
         .filter(Assignment.date == today, Assignment.status == "pending")
         .distinct()
@@ -127,7 +132,7 @@ def _inactive_clients(db: Session, today: date) -> list[tuple[User, int]]:
     since = today - timedelta(days=LOOKBACK_DAYS)
     clients = (
         db.query(User)
-        .filter(User.role != "admin", User.status == "active")
+        .filter(User.role != "admin", User.status == "active", _subscription_ok(today))
         .all()
     )
     if not clients:

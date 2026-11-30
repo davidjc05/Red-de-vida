@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date, DateTime, Boolean, Index, UniqueConstraint, func, true
+from sqlalchemy import Column, Integer, String, Text, Float, ForeignKey, Date, DateTime, Boolean, Index, UniqueConstraint, func, true
 from sqlalchemy.orm import relationship
 from database import Base
 from timeutil import utcnow
@@ -37,6 +37,13 @@ class User(Base):
 
     # Sube en 1 al cambiar o restablecer la contraseña: los tokens anteriores dejan de valer
     token_version    = Column(Integer, default=0, nullable=False, server_default="0")
+
+    # Suscripción: último día (incluido) en que el cliente puede entrar. Vacío = sin fecha de fin
+    # (los clientes de antes de esta función siguen entrando como siempre). El entrenador nunca caduca.
+    subscription_until = Column(Date, nullable=True)
+
+    # Foto de perfil ya recortada y reducida (256×256 JPEG) como "data:image/jpeg;base64,…"
+    avatar           = Column(Text, nullable=True)
 
     routines             = relationship("Routine", back_populates="user")
     assignments_received = relationship("Assignment", foreign_keys="Assignment.assigned_to_id", back_populates="assigned_to")

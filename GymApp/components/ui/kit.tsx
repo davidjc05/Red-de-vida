@@ -3,7 +3,7 @@
 // Todas las pantallas las usan para que la app se vea igual en todas partes.
 import React from 'react';
 import {
-  ActivityIndicator, ScrollView, StyleProp, StyleSheet, Text, TouchableOpacity,
+  ActivityIndicator, Image, ScrollView, StyleProp, StyleSheet, Text, TouchableOpacity,
   useWindowDimensions, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -244,8 +244,10 @@ function niceMax(n: number) {
 }
 
 // ── Avatar con iniciales (opcionalmente con anillo lima) ──
-export function Avatar({ name, size = 40, ring }: { name?: string | null; size?: number; ring?: boolean }) {
-  const inner = (
+export function Avatar({ name, size = 40, ring, uri }: { name?: string | null; size?: number; ring?: boolean; uri?: string | null }) {
+  const inner = uri ? (
+    <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.primaryLight }} accessibilityLabel={`Foto de ${name ?? ''}`} />
+  ) : (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.primaryLight, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ fontFamily: Fonts.extrabold, color: Colors.ink, fontSize: size * 0.36 }}>{initials(name)}</Text>
     </View>

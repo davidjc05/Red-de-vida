@@ -41,7 +41,7 @@ export const PRIVACY_SECTIONS: { title: string; body: string }[] = [
   {
     title: '7. Tus derechos',
     body:
-      'Puedes acceder a tus datos, rectificarlos, suprimirlos, oponerte o limitar su tratamiento y pedir su portabilidad. En tu perfil puedes editar tus datos, descargar una copia en formato JSON y eliminar tu cuenta (los clientes). También puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).',
+      'Puedes acceder a tus datos, rectificarlos, suprimirlos, oponerte o limitar su tratamiento y pedir su portabilidad. En tu perfil puedes editar tus datos y eliminar tu cuenta (los clientes). Si quieres una copia de tus datos, pídesela a tu entrenadora y te la enviaremos. También puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).',
   },
   {
     title: '8. Menores',

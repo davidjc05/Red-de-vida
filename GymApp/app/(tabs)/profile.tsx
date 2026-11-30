@@ -2,24 +2,23 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   ActivityIndicator,
-  Switch, Alert, Platform, TextInput, Modal, Image, Dimensions, Share,
+  Switch, Platform, TextInput, Modal, Image, Dimensions,
 } from 'react-native';
 import { useColorScheme } from '../../hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
-import Svg, { Polyline, Circle, Line, Text as SvgText } from 'react-native-svg';
 import {
   Bell, Moon, Lock, Download, Info, Camera, LogOut, ChevronRight, Pencil,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Colors, CardShadow } from '../../constants/colors';
 import {
-  getMe, deleteToken, getMyWorkoutLogs, getUsers, updateMe, setUserStatus,
-  changePassword, exportMyData, deleteMyAccount, sendTestReminder,
+  getMe, deleteToken, getMyWorkoutLogs, updateMe,
+  changePassword, deleteMyAccount, uploadAvatar,
 } from '../../services/api';
 import { notify, confirmAction } from '../../services/ui';
-import { TrainerForms, SendFormModal, MyForms } from '../../components/FormsPanel';
-import { parseBirth, formatBirth, ageFrom, maskBirth } from '../../services/dates';
+import { MyForms } from '../../components/FormsPanel';
+import { parseBirth, formatBirth, maskBirth } from '../../services/dates';
 
 const { width } = Dimensions.get('window');
 
@@ -43,7 +42,6 @@ const P = {
   purple:   '#8B5CF6',
 };
 
-const EXERCISE_COLORS = [P.green, P.blue, P.yellow, P.purple, '#EC4899', '#14B8A6', '#F97316'];
 
 // Paleta compartida con el calendario (misma ground, superficie y bordes)
 const makePalette = (isDark: boolean) => ({
@@ -59,117 +57,6 @@ const splitUnit = (v: string) => {
   const m = String(v).match(/^(-?[\d.,]+)(.*)$/);
   return m ? { num: m[1], unit: m[2] } : { num: String(v), unit: '' };
 };
-
-// ─── Gráfica de línea de progreso ─────────────────────────────────────────────
-function ProgressChart({
-  data, color, isDark,
-}: {
-  data: { date: string; kg: number }[];
-  color: string;
-  isDark: boolean;
-}) {
-  const C = makePalette(isDark);
-
-  if (data.length < 2) {
-    return (
-      <View style={{ alignItems: 'center', paddingVertical: 20 }}>
-        <Text style={{ color: C.textSub, fontSize: 13, fontFamily: FB, textAlign: 'center' }}>
-          Registra más entrenamientos para ver tu progreso
-        </Text>
-      </View>
-    );
-  }
-
-  const W = width - 80;
-  const H = 110;
-  const padL = 36;   // carril para las marcas del eje Y
-  const padR = 14;
-  const padT = 20;
-  const padB = 10;
-  const vals = data.map(d => d.kg);
-  const min = Math.min(...vals);
-  const max = Math.max(...vals);
-  const range = max - min;
-  const step = (W - padL - padR) / (data.length - 1);
-
-  const toX = (i: number) => padL + i * step;
-  const toY = (v: number) =>
-    range === 0 ? padT + (H - padT - padB) / 2 : padT + ((max - v) / range) * (H - padT - padB);
-
-  const points = data.map((d, i) => `${toX(i)},${toY(d.kg)}`).join(' ');
-  const last = data[data.length - 1];
-  const first = data[0];
-  const diff = last.kg - first.kg;
-  const good = isDark ? P.greenMid : P.green;
-  const bad  = isDark ? '#E5566F' : P.red;
-  const diffColor = diff >= 0 ? good : bad;
-  const fmt = (v: number) => String(Number(v.toFixed(1)));
-
-  return (
-    <View style={{ gap: 6 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ fontSize: 12, fontFamily: FB, color: C.textSub }}>
-          {data.length} registros
-        </Text>
-        <Text style={{ fontSize: 12, fontFamily: FBB, color: diffColor }}>
-          {diff >= 0 ? '+' : ''}{diff.toFixed(1)} kg desde el primer registro
-        </Text>
-      </View>
-      <Svg width={W} height={H}>
-        {/* Líneas guía + escala del eje Y */}
-        {[0, 0.5, 1].map((t, i) => {
-          const y = padT + t * (H - padT - padB);
-          return (
-            <React.Fragment key={i}>
-              <Line
-                x1={padL} y1={y}
-                x2={W - padR} y2={y}
-                stroke={C.border}
-                strokeWidth={1}
-              />
-              <SvgText
-                x={padL - 8}
-                y={y + 3.5}
-                fontSize="11"
-                fill={C.textSub}
-                textAnchor="end"
-              >
-                {fmt(max - t * range)}
-              </SvgText>
-            </React.Fragment>
-          );
-        })}
-        {/* Línea: un solo tono, tramos rectos */}
-        <Polyline
-          points={points}
-          fill="none"
-          stroke={color}
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Solo el último punto, que es el dato actual */}
-        <Circle cx={toX(data.length - 1)} cy={toY(last.kg)} r={4} fill={color} />
-        <SvgText
-          x={toX(data.length - 1) + 4}
-          y={toY(last.kg) - 10}
-          fontSize="11"
-          fontWeight="700"
-          fill={C.text}
-          textAnchor="end"
-        >
-          {last.kg}kg
-        </SvgText>
-      </Svg>
-      {!!first.date && !!last.date && (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingLeft: padL, paddingRight: padR }}>
-          <Text style={{ fontSize: 11, fontFamily: FB, color: C.textSub }}>{first.date}</Text>
-          <Text style={{ fontSize: 11, fontFamily: FB, color: C.textSub }}>{last.date}</Text>
-        </View>
-      )}
-    </View>
-  );
-}
 
 // ─── Tarjeta de stat (etiqueta arriba, cifra debajo, sin icono) ───────────────
 function StatCard({ icon, value, label, color, isDark }: {
@@ -279,9 +166,8 @@ export default function ProfileScreen() {
   const [user, setUser] = useState<any>(null);
   const [logs, setLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [darkMode, setDarkMode] = useState(isDark);
-  const [testingMail, setTestingMail] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [pwModal, setPwModal] = useState(false);
   const [pwCurrent, setPwCurrent] = useState('');
@@ -292,16 +178,11 @@ export default function ProfileScreen() {
   const [delPw, setDelPw] = useState('');
   const [delBusy, setDelBusy] = useState(false);
   const [editName, setEditName] = useState('');
-  const [selectedExercise, setSelectedExercise] = useState<string | null>(null);
   const [editPhone, setEditPhone] = useState('');
   const [editCountry, setEditCountry] = useState('');
   const [editCity, setEditCity] = useState('');
   const [editBirth, setEditBirth] = useState('');
   const [saving, setSaving] = useState(false);
-  const [clients, setClients] = useState<any[]>([]);
-  const [selectedClient, setSelectedClient] = useState<any>(null);
-  const [formClient, setFormClient] = useState<any>(null);
-  const [statusBusy, setStatusBusy] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -313,12 +194,6 @@ export default function ProfileScreen() {
       const me = await getMe();
       setUser(me);
       setEditName(me?.name ?? '');
-      if (me?.role === 'admin') {
-        try {
-          const all = await getUsers();
-          setClients((all ?? []).filter((u: any) => u.role !== 'admin'));
-        } catch { setClients([]); }
-      }
       try {
         const logsData = await getMyWorkoutLogs();
         setLogs(logsData ?? []);
@@ -327,43 +202,36 @@ export default function ProfileScreen() {
     finally { setLoading(false); }
   };
 
-  // ── Procesar logs por ejercicio ───────────────────────────────────────────
-  const exerciseProgress: Record<string, { name: string; data: { date: string; kg: number }[]; maxKg: number }> = {};
-  // Cada fila de logs es una serie. En la gráfica se muestra un punto por día y ejercicio: la serie más pesada.
-  logs.forEach((log: any) => {
-    const name = log.exercise?.name ?? log.exercise_name ?? `Ejercicio ${log.exercise_id}`;
-    const kg = Number(log.kg ?? 0);
-    const date = log.date ?? log.created_at?.split('T')[0] ?? '';
-    if (!exerciseProgress[name]) exerciseProgress[name] = { name, data: [], maxKg: 0 };
-    const point = exerciseProgress[name].data.find(d => d.date === date);
-    if (point) point.kg = Math.max(point.kg, kg);
-    else exerciseProgress[name].data.push({ date, kg });
-    if (kg > exerciseProgress[name].maxKg) exerciseProgress[name].maxKg = kg;
-  });
-
-  const exerciseList = Object.values(exerciseProgress).sort((a, b) => b.data.length - a.data.length);
-  const currentExercise = selectedExercise
-    ? exerciseProgress[selectedExercise]
-    : exerciseList[0] ?? null;
-
   // ── Stats globales ────────────────────────────────────────────────────────
   const totalSessions = new Set(logs.map((l: any) => l.assignment_id)).size;
   const totalKg = logs.reduce((s: number, l: any) => s + Number(l.kg ?? 0) * Number(l.reps ?? 1), 0);
   const maxKgEver = Math.max(...logs.map((l: any) => Number(l.kg ?? 0)), 0);
 
   // ── Foto ──────────────────────────────────────────────────────────────────
+  // Se sube al servidor (que la recorta y la reduce), así se ve en cualquier dispositivo
+  // y la entrenadora la ve en su lista de clientes.
   const pickPhoto = async () => {
-    if (Platform.OS === 'web') {
-      Alert.alert('Foto', 'Cambio de foto disponible en dispositivo móvil');
-      return;
+    if (Platform.OS !== 'web') {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') { notify('Permiso necesario', 'Deja que la app vea tus fotos para elegir una.'); return; }
     }
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') { Alert.alert('Permiso necesario'); return; }
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true, aspect: [1, 1], quality: 0.8,
+      mediaTypes: ['images'],
+      allowsEditing: true, aspect: [1, 1], quality: 0.6, base64: true,
     });
-    if (!result.canceled) setPhotoUri(result.assets[0].uri);
+    if (result.canceled) return;
+    const asset = result.assets[0];
+    const image = asset.base64
+      ? `data:${asset.mimeType ?? 'image/jpeg'};base64,${asset.base64}`
+      : asset.uri; // en la web la foto ya llega como "data:..."
+    if (!image?.startsWith('data:')) { notify('Foto', 'No se pudo leer la foto. Prueba con otra.'); return; }
+    setPhotoBusy(true);
+    try {
+      const updated = await uploadAvatar(image);
+      setUser(updated);
+    } catch (e: any) {
+      notify('No se pudo guardar la foto', e?.message ?? 'Inténtalo de nuevo');
+    } finally { setPhotoBusy(false); }
   };
 
   const openEdit = () => {
@@ -399,30 +267,6 @@ export default function ProfileScreen() {
     } finally { setSaving(false); }
   };
 
-  const changeStatus = (client: any, next: 'active' | 'suspended') => {
-    const run = async () => {
-      setStatusBusy(true);
-      try {
-        const updated = await setUserStatus(client.id, next);
-        setClients(prev => prev.map(c => (c.id === updated.id ? updated : c)));
-        setSelectedClient(updated);
-      } catch (e: any) {
-        notify('Error', e?.message ?? 'No se pudo cambiar el estado');
-      } finally { setStatusBusy(false); }
-    };
-    if (next === 'suspended') {
-      confirmAction(
-        'Cancelar suscripción',
-        `${client.name} no podrá entrar en la app hasta que la reactives.`,
-        'Cancelar suscripción',
-        run,
-        true,
-      );
-    } else {
-      run();
-    }
-  };
-
   const savePassword = async () => {
     if (pwNew.length < 8) { notify('Contraseña', 'La nueva contraseña debe tener al menos 8 caracteres.'); return; }
     if (pwNew !== pwNew2) { notify('Contraseña', 'Las contraseñas nuevas no coinciden.'); return; }
@@ -439,26 +283,6 @@ export default function ProfileScreen() {
     }
   };
 
-  // Descargar una copia de mis datos (JSON): archivo en web, "compartir" en el móvil
-  const handleExport = async () => {
-    try {
-      const text = await exportMyData();
-      if (Platform.OS === 'web') {
-        const doc = (globalThis as any).document;
-        const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-        const a = doc.createElement('a');
-        a.href = url;
-        a.download = 'mis-datos-red-de-vida.json';
-        a.click();
-        URL.revokeObjectURL(url);
-      } else {
-        await Share.share({ message: text, title: 'Mis datos de Red de Vida' });
-      }
-    } catch (e: any) {
-      notify('Error', e?.message ?? 'No se pudieron descargar tus datos');
-    }
-  };
-
   // Recordatorios por correo: se guarda al momento; si falla, se deshace el cambio
   const handleToggleReminders = async (value: boolean) => {
     const before = user;
@@ -468,18 +292,6 @@ export default function ProfileScreen() {
     } catch (e: any) {
       setUser(before);
       notify('Error', e?.message ?? 'No se pudo guardar el ajuste');
-    }
-  };
-
-  const handleTestMail = async () => {
-    setTestingMail(true);
-    try {
-      await sendTestReminder();
-      notify('Correo enviado', `Te hemos enviado un correo de prueba a ${user?.email ?? 'tu email'}. Si no lo ves, mira en spam.`);
-    } catch (e: any) {
-      notify('No se pudo enviar', e?.message ?? 'Inténtalo de nuevo más tarde');
-    } finally {
-      setTestingMail(false);
     }
   };
 
@@ -521,18 +333,6 @@ export default function ProfileScreen() {
   const negative = isDark ? '#E5566F' : P.red;
   const isAdmin = user?.role === 'admin';
 
-  const STATUS_INFO: Record<string, { label: string; bg: string; fg: string }> = {
-    active:    { label: 'Activo',    bg: '#DCFCE7', fg: '#166534' },
-    pending:   { label: 'Pendiente', bg: '#FEF3C7', fg: '#92400E' },
-    suspended: { label: 'Cancelado', bg: '#FEE2E2', fg: '#991B1B' },
-  };
-  const statusOrder: Record<string, number> = { pending: 0, active: 1, suspended: 2 };
-  const sortedClients = [...clients].sort(
-    (a, b) =>
-      (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) ||
-      String(a.name).localeCompare(String(b.name)),
-  );
-  const countBy = (st: string) => clients.filter(c => c.status === st).length;
 
 
   return (
@@ -621,81 +421,6 @@ export default function ProfileScreen() {
         </View>
       </Modal>
 
-      {/* ── Ficha de cliente (entrenador) ── */}
-      <Modal visible={!!selectedClient} transparent animationType="slide" onRequestClose={() => setSelectedClient(null)}>
-        <View style={s.modalOverlay}>
-          <View style={[s.modalCard, { backgroundColor: C.surface, borderColor: C.border, maxHeight: '88%' }]}>
-            {selectedClient && (() => {
-              const st = STATUS_INFO[selectedClient.status] ?? STATUS_INFO.active;
-              const age = ageFrom(selectedClient.birth_date);
-              return (
-                <>
-                  <View style={{ gap: 6 }}>
-                    <Text style={[s.modalTitle, { color: C.text }]} numberOfLines={2}>{selectedClient.name}</Text>
-                    <View style={[s.statusPill, { backgroundColor: st.bg, alignSelf: 'flex-start' }]}>
-                      <Text style={[s.statusPillText, { color: st.fg }]}>{st.label}</Text>
-                    </View>
-                  </View>
-                  <ScrollView>
-                    <InfoRow C={C} label="Correo" value={selectedClient.email} />
-                    <InfoRow C={C} label="Teléfono" value={selectedClient.phone} />
-                    <InfoRow C={C} label="País" value={selectedClient.country} />
-                    <InfoRow C={C} label="Ciudad" value={selectedClient.city} />
-                    <InfoRow
-                      C={C}
-                      label="Fecha de nacimiento"
-                      value={selectedClient.birth_date
-                        ? `${formatBirth(selectedClient.birth_date)}${age !== null ? ` (${age} años)` : ''}`
-                        : null}
-                      last
-                    />
-                  </ScrollView>
-                  {selectedClient.status === 'pending' && (
-                    <TouchableOpacity
-                      style={[s.modalBtnOk, { backgroundColor: Colors.primary, opacity: statusBusy ? 0.6 : 1 }]}
-                      onPress={() => changeStatus(selectedClient, 'active')}
-                      disabled={statusBusy}
-                    >
-                      <Text style={{ color: Colors.ink, fontFamily: FBB, fontSize: 15 }}>Aprobar alta</Text>
-                    </TouchableOpacity>
-                  )}
-                  {selectedClient.status === 'active' && (
-                    <TouchableOpacity
-                      style={[s.modalBtnCancel, { borderColor: negative, opacity: statusBusy ? 0.6 : 1 }]}
-                      onPress={() => changeStatus(selectedClient, 'suspended')}
-                      disabled={statusBusy}
-                    >
-                      <Text style={{ color: negative, fontFamily: FBB, fontSize: 15 }}>Cancelar suscripción</Text>
-                    </TouchableOpacity>
-                  )}
-                  {selectedClient.status === 'suspended' && (
-                    <TouchableOpacity
-                      style={[s.modalBtnOk, { backgroundColor: Colors.primary, opacity: statusBusy ? 0.6 : 1 }]}
-                      onPress={() => changeStatus(selectedClient, 'active')}
-                      disabled={statusBusy}
-                    >
-                      <Text style={{ color: Colors.ink, fontFamily: FBB, fontSize: 15 }}>Reactivar suscripción</Text>
-                    </TouchableOpacity>
-                  )}
-                  {selectedClient.status === 'active' && (
-                    <TouchableOpacity
-                      style={[s.modalBtnOk, { backgroundColor: Colors.primary }]}
-                      onPress={() => { setFormClient(selectedClient); setSelectedClient(null); }}
-                    >
-                      <Text style={{ color: Colors.ink, fontFamily: FBB, fontSize: 15 }}>Enviar formulario</Text>
-                    </TouchableOpacity>
-                  )}
-                  <TouchableOpacity style={[s.modalBtnCancel, { borderColor: C.border }]} onPress={() => setSelectedClient(null)}>
-                    <Text style={{ color: C.textSub, fontFamily: FBB, fontSize: 15 }}>Cerrar</Text>
-                  </TouchableOpacity>
-                </>
-              );
-            })()}
-          </View>
-        </View>
-      </Modal>
-
-      <SendFormModal C={C} client={formClient} onClose={() => setFormClient(null)} />
 
       <ScrollView contentContainerStyle={{ paddingBottom: 60, width: '100%', maxWidth: 760, alignSelf: 'center' }} showsVerticalScrollIndicator={false}>
 
@@ -713,8 +438,10 @@ export default function ProfileScreen() {
             activeOpacity={0.85}
             accessibilityLabel="Cambiar foto de perfil"
           >
-            {photoUri ? (
-              <Image source={{ uri: photoUri }} style={s.avatarImg} />
+            {photoBusy ? (
+              <View style={[s.avatarPlaceholder, { backgroundColor: Colors.primaryLight }]}><ActivityIndicator color={Colors.ink} /></View>
+            ) : user?.avatar ? (
+              <Image source={{ uri: user.avatar }} style={s.avatarImg} />
             ) : (
               <View style={[
                 s.avatarPlaceholder,
@@ -776,60 +503,15 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {isAdmin && (
-          <View style={[s.section, { paddingHorizontal: 16 }]}>
-            <View style={s.sectionHeader}>
-              <Text style={[s.sectionTitle, { color: C.text }]}>Clientes</Text>
-              <Text style={[s.sectionSub, { color: C.textSub }]}>
-                {countBy('active')} activos · {countBy('pending')} pendientes · {countBy('suspended')} cancelados
-              </Text>
-            </View>
-
-            <View style={[s.statsRow, { backgroundColor: C.surface, borderColor: C.border }]}>
-              <StatCard icon="" value={String(clients.length)} label="Total de clientes" color={Colors.accent} isDark={isDark} />
-            </View>
-
-            {sortedClients.length === 0 ? (
-              <View style={[s.emptyCard, { borderColor: C.border }]}>
-                <Text style={[s.emptyTitle, { color: C.text }]}>Aún no tienes clientes</Text>
-                <Text style={[s.emptySub, { color: C.textSub }]}>
-                  Cuando alguien se registre con tu enlace aparecerá aquí para que apruebes su alta
-                </Text>
-              </View>
-            ) : (
-              <View style={[s.settingsCard, { backgroundColor: C.surface, borderColor: C.border }]}>
-                {sortedClients.map((c, i) => {
-                  const st = STATUS_INFO[c.status] ?? STATUS_INFO.active;
-                  return (
-                    <TouchableOpacity
-                      key={c.id}
-                      style={[s.clientRow, { borderBottomColor: C.border, borderBottomWidth: i === sortedClients.length - 1 ? 0 : 1 }]}
-                      onPress={() => setSelectedClient(c)}
-                      activeOpacity={0.7}
-                      accessibilityLabel={`Ver datos de ${c.name}`}
-                    >
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={[s.clientName, { color: C.text }]} numberOfLines={1}>{c.name}</Text>
-                        <Text style={[s.clientEmail, { color: C.textSub }]} numberOfLines={1}>{c.email}</Text>
-                      </View>
-                      <View style={[s.statusPill, { backgroundColor: st.bg }]}>
-                        <Text style={[s.statusPillText, { color: st.fg }]}>{st.label}</Text>
-                      </View>
-                      <ChevronRight size={16} color={C.textSub} />
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            )}
-          </View>
-        )}
-
         {/* ════════════════════════════
             FORMULARIOS (Google Forms)
         ════════════════════════════ */}
-        <View style={{ paddingHorizontal: 16, marginTop: 20 }}>
-          {isAdmin ? <TrainerForms C={C} /> : <MyForms C={C} />}
-        </View>
+        {/* Los formularios de la entrenadora están ahora en la pantalla Clientes */}
+        {!isAdmin && (
+          <View style={{ paddingHorizontal: 16, marginTop: 20 }}>
+            <MyForms C={C} />
+          </View>
+        )}
 
         {/* ════════════════════════════
             RESUMEN
@@ -847,113 +529,6 @@ export default function ProfileScreen() {
         </View>
         )}
 
-        {!isAdmin && (
-        <>
-        {/* ════════════════════════════
-            PROGRESO DE PESOS
-        ════════════════════════════ */}
-        <View style={[s.section, { paddingHorizontal: 16 }]}>
-          <View style={s.sectionHeader}>
-            <Text style={[s.sectionTitle, { color: C.text }]}>Progreso de pesos</Text>
-            <Text style={[s.sectionSub, { color: C.textSub }]}>{exerciseList.length} ejercicios</Text>
-          </View>
-
-          {exerciseList.length === 0 ? (
-            <View style={[s.emptyCard, { borderColor: C.border }]}>
-              <Text style={[s.emptyTitle, { color: C.text }]}>Sin registros aún</Text>
-              <Text style={[s.emptySub, { color: C.textSub }]}>
-                Cuando registres pesos en el calendario aparecerá tu progreso aquí
-              </Text>
-            </View>
-          ) : (
-            <View style={[s.progressCard, { backgroundColor: C.surface, borderColor: C.border }]}>
-
-              {/* Selector de ejercicio */}
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.exSelector}>
-                {exerciseList.map((ex) => {
-                  const active = (selectedExercise ?? exerciseList[0]?.name) === ex.name;
-                  return (
-                    <TouchableOpacity
-                      key={ex.name}
-                      style={[
-                        s.exChip,
-                        {
-                          borderColor: active ? Colors.primary : C.border,
-                          backgroundColor: active
-                            ? (isDark ? Colors.primary + '33' : Colors.primaryLight)
-                            : 'transparent',
-                        },
-                      ]}
-                      onPress={() => setSelectedExercise(ex.name)}
-                    >
-                      <Text
-                        style={[s.exChipText, { color: active ? C.text : C.textSub }]}
-                        numberOfLines={1}
-                      >
-                        {ex.name}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-
-              {/* Cifras + gráfica */}
-              {currentExercise && (
-                <View style={{ gap: 14 }}>
-                  <View style={s.exStatRow}>
-                    <View style={s.exStatItem}>
-                      <Text style={[s.exStatLbl, { color: C.textSub }]}>Máximo</Text>
-                      <Text style={[s.exStatVal, { color: C.text }]}>
-                        {currentExercise.maxKg}
-                        <Text style={[s.exStatUnit, { color: C.textSub }]}>kg</Text>
-                      </Text>
-                    </View>
-                    <View style={s.exStatItem}>
-                      <Text style={[s.exStatLbl, { color: C.textSub }]}>Media</Text>
-                      <Text style={[s.exStatVal, { color: C.text }]}>
-                        {(currentExercise.data.reduce((s, d) => s + d.kg, 0) / currentExercise.data.length).toFixed(1)}
-                        <Text style={[s.exStatUnit, { color: C.textSub }]}>kg</Text>
-                      </Text>
-                    </View>
-                    <View style={s.exStatItem}>
-                      <Text style={[s.exStatLbl, { color: C.textSub }]}>Registros</Text>
-                      <Text style={[s.exStatVal, { color: C.text }]}>{currentExercise.data.length}</Text>
-                    </View>
-                  </View>
-
-                  <ProgressChart
-                    data={currentExercise.data}
-                    color={Colors.accent}
-                    isDark={isDark}
-                  />
-                </View>
-              )}
-
-              {/* Tabla de máximos */}
-              <View style={[s.maxTable, { borderTopColor: C.border }]}>
-                <Text style={[s.maxTableTitle, { color: C.textSub }]}>Mejores marcas</Text>
-                {exerciseList.slice(0, 5).map((ex, i, arr) => (
-                  <View
-                    key={ex.name}
-                    style={[
-                      s.maxRow,
-                      { borderBottomColor: C.border, borderBottomWidth: i === arr.length - 1 ? 0 : 1 },
-                    ]}
-                  >
-                    <Text style={[s.maxName, { color: C.text }]} numberOfLines={1}>{ex.name}</Text>
-                    <Text style={[s.maxKg, { color: C.text }]}>
-                      {ex.maxKg}
-                      <Text style={[s.maxKgUnit, { color: C.textSub }]}> kg</Text>
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          )}
-        </View>
-
-        </>
-        )}
 
         {/* ════════════════════════════
             AJUSTES
@@ -974,20 +549,6 @@ export default function ProfileScreen() {
                   thumbColor="#FFFFFF"
                 />
               }
-              isDark={isDark}
-            />
-            <SettingRow
-              icon="✉️"
-              label={testingMail ? 'Enviando…' : 'Enviarme un correo de prueba'}
-              sub="Comprueba que los recordatorios te llegan"
-              onPress={testingMail ? undefined : handleTestMail}
-              isDark={isDark}
-            />
-            <SettingRow
-              icon="📊"
-              label="Exportar datos"
-              sub="Descarga una copia de tus datos"
-              onPress={handleExport}
               isDark={isDark}
             />
             <SettingRow

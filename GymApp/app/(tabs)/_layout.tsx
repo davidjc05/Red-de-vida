@@ -15,6 +15,7 @@ import {
   User,
   BarChart3,
   Users,
+  LibraryBig,
 } from 'lucide-react-native';
 
 type IconT = React.ComponentType<{ size?: number; color?: string }>;
@@ -25,24 +26,21 @@ const TABS: { name: string; title: string; Icon: IconT }[] = [
   { name: 'inicio', title: 'Inicio', Icon: House },
   { name: 'calendar', title: 'Calendario', Icon: CalendarDays },
   { name: 'progress', title: 'Progreso', Icon: BarChart3 },
+  { name: 'library', title: 'Librería', Icon: LibraryBig },
   { name: 'routines', title: 'Rutinas', Icon: Repeat },
   { name: 'exercises', title: 'Ejercicios', Icon: Dumbbell },
   { name: 'activity', title: 'Actividad', Icon: Activity },
   { name: 'profile', title: 'Perfil', Icon: User },
 ];
 
-// Qué pestañas se ven según quién entra y el tamaño de pantalla.
-// En el móvil solo 4-5 para que no se amontonen; lo demás se abre desde accesos directos.
-// En el ordenador, el menú lateral las enseña todas.
-function visibleTabs(isAdmin: boolean, wide: boolean) {
-  if (isAdmin) {
-    return wide
-      ? ['clients', 'calendar', 'routines', 'exercises', 'activity', 'profile']
-      : ['clients', 'calendar', 'routines', 'exercises', 'profile'];
-  }
-  return wide
-    ? ['inicio', 'calendar', 'progress', 'exercises', 'activity', 'profile']
-    : ['inicio', 'calendar', 'progress', 'profile'];
+// Qué pestañas se ven según quién entra. Rutinas y Ejercicios están juntas en "Librería"
+// (sus pantallas siguen existiendo, pero se abren desde allí).
+// Actividad (correr / caminar) solo tiene sentido en el móvil: en la web no aparece;
+// en el móvil se abre desde los accesos directos de Inicio y de Clientes.
+function visibleTabs(isAdmin: boolean) {
+  return isAdmin
+    ? ['clients', 'calendar', 'library', 'profile']
+    : ['inicio', 'calendar', 'progress', 'library', 'profile'];
 }
 
 // Icono de pestaña: la activa lleva una pastilla lima detrás
@@ -97,7 +95,7 @@ function Sidebar({ state, emitter, navigateToTab, names, user }: BottomTabBarPro
       <View style={{ flex: 1 }} />
       {user && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 18, backgroundColor: Colors.primaryLight }}>
-          <Avatar name={user.name} size={38} />
+          <Avatar name={user.name} size={38} uri={user.avatar} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ fontSize: 14, fontFamily: Fonts.bold, color: Colors.ink }} numberOfLines={1}>{user.name}</Text>
             <Text style={{ fontSize: 12, fontFamily: Fonts.regular, color: Colors.textSecondary }}>
@@ -140,7 +138,7 @@ export default function TabsLayout() {
   if (loggedOut) return <Redirect href="/auth/login" />;
 
   const isAdmin = user?.role === 'admin';
-  const names = visibleTabs(isAdmin, wide);
+  const names = visibleTabs(isAdmin);
 
   return (
     <Tabs

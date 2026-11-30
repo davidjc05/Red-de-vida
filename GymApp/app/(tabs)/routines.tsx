@@ -18,6 +18,7 @@ import {
 } from '../../services/api';
 import { notify, confirmAction } from '../../services/ui';
 import { useRoutines, type Routine, type Exercise } from '../../hooks/useRoutines';
+import ExerciseFormModal from '../../components/exercises/ExerciseFormModal';
 
 // Mismas fuentes que calendario y perfil
 const FC  = 'PlusJakartaSans-ExtraBold';
@@ -40,12 +41,14 @@ const MUSCLE_GROUPS = ['Todos', 'Calentamiento', 'Pecho', 'Espalda', 'Piernas', 
 const uid = () => Date.now().toString() + Math.random().toString(36).slice(2, 6);
 
 // ─── Componente principal ──────────────────────────────────────────────────────
-export default function RoutinesScreen() {
+// embedded: se muestra dentro de la pantalla Librería (sin su propio margen de arriba ni título)
+export default function RoutinesScreen({ embedded }: { embedded?: boolean } = {}) {
   const router = useRouter();
   const isDark = useColorScheme() === 'dark';
   const { routines, loading, reload } = useRoutines();
 
   const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [createExOpen, setCreateExOpen] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
 
   const [mode, setMode] = useState<'list' | 'builder'>('list');
@@ -492,9 +495,16 @@ export default function RoutinesScreen() {
         </ScrollView>
       </View>
 
-      <Text style={[s.libCount, { color: C.textSub, borderBottomColor: C.border }]}>
-        {filteredLibrary.length} ejercicios
-      </Text>
+      <View style={[s.libCountRow, { borderBottomColor: C.border }]}>
+        <Text style={[s.libCount, { color: C.textSub, borderBottomWidth: 0, flex: 1 }]}>
+          {filteredLibrary.length} ejercicios
+        </Text>
+        {/* Crear un ejercicio nuevo sin salir de la rutina: se guarda en la librería y se añade al bloque */}
+        <TouchableOpacity style={s.libCreateBtn} onPress={() => setCreateExOpen(true)} accessibilityRole="button">
+          <Plus size={15} color={Colors.ink} />
+          <Text style={s.libCreateText}>Crear ejercicio</Text>
+        </TouchableOpacity>
+      </View>
 
       {filteredLibrary.length === 0 ? (
         <View style={{ padding: 16 }}>
@@ -549,7 +559,19 @@ export default function RoutinesScreen() {
 
   // ─── RENDER ───────────────────────────────────────────────────────────────────
   return (
-    <SafeAreaView style={[s.container, { backgroundColor: C.bg }]} edges={['top']}>
+    <SafeAreaView style={[s.container, { backgroundColor: C.bg }]} edges={embedded ? [] : ['top']}>
+
+      {/* ── Modal: crear ejercicio nuevo desde el editor de rutinas ── */}
+      <ExerciseFormModal
+        mode="create"
+        visible={createExOpen}
+        onClose={() => setCreateExOpen(false)}
+        onSaved={(saved) => {
+          getExercises().then(setExercises).catch(() => {});
+          if (saved?.id && selectedBlockId) addFromLibrary(saved);
+          notify('Ejercicio creado', selectedBlockId ? 'Se ha guardado en la librería y añadido al bloque.' : 'Se ha guardado en la librería.');
+        }}
+      />
 
       {/* ── Modal: nombre de nueva rutina ── */}
       <Modal visible={showNameModal} transparent animationType="slide">
@@ -838,16 +860,18 @@ export default function RoutinesScreen() {
         <>
           {/* Título + acciones */}
           <View style={s.titleRow}>
-            <Text style={[s.pageTitle, { color: C.text }]}>Rutinas</Text>
+            {embedded ? <View /> : <Text style={[s.pageTitle, { color: C.text }]}>Rutinas</Text>}
             <View style={s.titleActions}>
-              <TouchableOpacity
-                style={s.logoutBtn}
-                onPress={async () => { await deleteToken(); router.replace('/auth/login'); }}
-                accessibilityLabel="Cerrar sesión"
-              >
-                <LogOut size={16} color={C.textSub} />
-                <Text style={[s.logoutText, { color: C.textSub }]}>Salir</Text>
-              </TouchableOpacity>
+              {!embedded && (
+                <TouchableOpacity
+                  style={s.logoutBtn}
+                  onPress={async () => { await deleteToken(); router.replace('/auth/login'); }}
+                  accessibilityLabel="Cerrar sesión"
+                >
+                  <LogOut size={16} color={C.textSub} />
+                  <Text style={[s.logoutText, { color: C.textSub }]}>Salir</Text>
+                </TouchableOpacity>
+              )}
               <TouchableOpacity style={s.createBtn} onPress={openBuilder} activeOpacity={0.85}>
                 <Plus size={18} color={Colors.ink} />
                 <Text style={s.createBtnText}>Crear</Text>
@@ -1240,6 +1264,9 @@ const s = StyleSheet.create({
     borderWidth: 1,
   },
   libChipText: { fontSize: 13, fontFamily: FBB },
+  libCountRow: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, paddingRight: 12 },
+  libCreateBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: Colors.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  libCreateText: { fontSize: 12.5, fontFamily: FBB, color: Colors.ink },
   libCount: { fontSize: 12, fontFamily: FB, paddingVertical: 8, paddingHorizontal: 14, borderBottomWidth: 1 },
   libItem: {
     flexDirection: 'row',

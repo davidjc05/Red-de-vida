@@ -18,7 +18,8 @@ import ExerciseFormModal from '../../components/exercises/ExerciseFormModal';
 import { G, FC, FB, FBB, MUSCLE_GROUPS } from '../../components/exercises/shared';
 import type { Exercise } from '../../components/exercises/shared';
 
-export default function ExercisesScreen() {
+// embedded: se muestra dentro de la pantalla Librería (sin su propio título)
+export default function ExercisesScreen({ embedded }: { embedded?: boolean } = {}) {
   const [exercises, setExercises]         = useState<Exercise[]>([]);
   const [loading, setLoading]             = useState(true);
   const [filter, setFilter]               = useState('Todos');
@@ -78,9 +79,9 @@ export default function ExercisesScreen() {
       <View style={s.header}>
         <View style={s.headerRow}>
           <View>
-            <Text style={s.headerEyebrow}>CATÁLOGO</Text>
-            <Text style={s.headerTitle}>Ejercicios</Text>
-            <Text style={s.headerSub}>{exercises.length} disponibles</Text>
+            {!embedded && <Text style={s.headerEyebrow}>CATÁLOGO</Text>}
+            {!embedded && <Text style={s.headerTitle}>Ejercicios</Text>}
+            <Text style={s.headerSub}>{exercises.length} ejercicios disponibles</Text>
           </View>
           {isAdmin && (
             <TouchableOpacity style={s.addBtn} onPress={() => setCreateVisible(true)}>

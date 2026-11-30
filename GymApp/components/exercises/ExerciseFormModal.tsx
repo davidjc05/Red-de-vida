@@ -27,7 +27,7 @@ interface Props {
   visible: boolean;
   exercise?: Exercise | null; // solo en modo "edit": el ejercicio a editar
   onClose: () => void;
-  onSaved: () => void;        // se llama tras guardar bien (la pantalla recarga la lista)
+  onSaved: (saved?: any) => void; // se llama tras guardar bien con el ejercicio guardado (la pantalla recarga la lista)
 }
 
 export default function ExerciseFormModal({ mode, visible, exercise = null, onClose, onSaved }: Props) {
@@ -52,10 +52,11 @@ export default function ExerciseFormModal({ mode, visible, exercise = null, onCl
   const handleSave = async () => {
     if (!form.name.trim()) { notify('Error', 'El nombre es obligatorio'); return; }
     setSaving(true);
+    let saved: any;
     try {
       if (mode === 'edit' && exercise) {
         // al editar, un campo vacío se envía como null para borrar el dato
-        await updateExercise(exercise.id, {
+        saved = await updateExercise(exercise.id, {
           name:         form.name.trim(),
           muscle_group: form.muscle_group,
           description:  form.description.trim() || null,
@@ -63,7 +64,7 @@ export default function ExerciseFormModal({ mode, visible, exercise = null, onCl
           video_url:    form.video_url.trim()   || null,
         });
       } else {
-        await createExercise({
+        saved = await createExercise({
           name:         form.name.trim(),
           muscle_group: form.muscle_group,
           description:  form.description.trim() || undefined,
@@ -71,7 +72,7 @@ export default function ExerciseFormModal({ mode, visible, exercise = null, onCl
           video_url:    form.video_url.trim()   || undefined,
         });
       }
-      onSaved();
+      onSaved(saved);
       onClose();
     } catch (e: any) {
       notify(t.errorTitle, e.message);

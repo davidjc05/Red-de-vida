@@ -1,4 +1,4 @@
-from typing import List, Literal
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel
 
@@ -11,6 +11,7 @@ from database import get_db
 from models import User
 from permissions import require_admin
 from schemas import UserCreate, UserOut
+from timeutil import add_months, today_es
 
 router = APIRouter(prefix="/users", tags=["Usuarios"])
 
@@ -85,6 +86,8 @@ def delete_user(
 
 class StatusUpdate(BaseModel):
     status: Literal["active", "suspended"]
+    # Al aprobar o renovar: cuántos meses de suscripción se dan (1 o 2). Sin meses no se toca la fecha.
+    months: Optional[Literal[1, 2]] = None
 
 
 @router.patch("/{user_id}/status", response_model=UserOut)
@@ -102,6 +105,11 @@ def set_user_status(
         raise HTTPException(status_code=400, detail="No se puede cambiar el estado de un entrenador")
 
     user.status = data.status
+    if data.status == "active" and data.months:
+        # Si aún le quedan días, los meses se suman al final; si no, cuentan desde hoy
+        today = today_es()
+        base = user.subscription_until if user.subscription_until and user.subscription_until >= today else today
+        user.subscription_until = add_months(base, data.months)
     db.commit()
     db.refresh(user)
     return user

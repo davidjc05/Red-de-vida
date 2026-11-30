@@ -17,3 +17,18 @@ def utcnow() -> datetime:
 
 def today_es() -> date:
     return datetime.now(_TZ).date()
+
+
+def add_months(d: date, months: int) -> date:
+    """Mismo día N meses después (31 de enero + 1 mes = 28/29 de febrero)."""
+    import calendar
+    m = d.month - 1 + months
+    y = d.year + m // 12
+    m = m % 12 + 1
+    return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
+
+
+def subscription_expired(user) -> bool:
+    """True si es un cliente con fecha de fin de suscripción y ya ha pasado. El entrenador nunca caduca."""
+    until = getattr(user, "subscription_until", None)
+    return user.role != "admin" and until is not None and today_es() > until

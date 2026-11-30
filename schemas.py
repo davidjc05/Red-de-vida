@@ -64,6 +64,8 @@ class UserOut(BaseModel):
     email_verified: bool = True
     consent_at: Optional[datetime] = None
     email_reminders: bool = True
+    subscription_until: Optional[date] = None
+    avatar: Optional[str] = None
 
     class Config:
         from_attributes = True

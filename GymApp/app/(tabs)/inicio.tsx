@@ -150,14 +150,17 @@ export default function HomeScreen() {
 
   const shortcuts = (
     <View style={{ flexDirection: 'row', gap: 10 }}>
-      <TouchableOpacity style={s.shortcut} onPress={() => router.push('/(tabs)/exercises')} accessibilityRole="button">
+      <TouchableOpacity style={s.shortcut} onPress={() => router.push('/(tabs)/library')} accessibilityRole="button">
         <IconBox size={38}><Dumbbell size={18} color={Colors.ink} /></IconBox>
-        <Text style={s.shortcutText}>Ejercicios</Text>
+        <Text style={s.shortcutText}>Librería</Text>
       </TouchableOpacity>
-      <TouchableOpacity style={s.shortcut} onPress={() => router.push('/(tabs)/activity')} accessibilityRole="button">
-        <IconBox size={38}><Activity size={18} color={Colors.ink} /></IconBox>
-        <Text style={s.shortcutText}>Salir a correr</Text>
-      </TouchableOpacity>
+      {/* Correr / caminar usa el GPS del móvil: en la web no aparece */}
+      {Platform.OS !== 'web' && (
+        <TouchableOpacity style={s.shortcut} onPress={() => router.push('/(tabs)/activity')} accessibilityRole="button">
+          <IconBox size={38}><Activity size={18} color={Colors.ink} /></IconBox>
+          <Text style={s.shortcutText}>Salir a correr</Text>
+        </TouchableOpacity>
+      )}
       <TouchableOpacity style={s.shortcut} onPress={() => router.push('/(tabs)/calendar')} accessibilityRole="button">
         <IconBox size={38}><CalendarDays size={18} color={Colors.ink} /></IconBox>
         <Text style={s.shortcutText}>Calendario</Text>
@@ -191,7 +194,7 @@ export default function HomeScreen() {
             <Image source={require('../../assets/images/logotipo.webp')} style={{ width: 28, height: 28 }} resizeMode="contain" />
             <Text style={s.brand}>Red de Vida</Text>
           </View>
-          <Avatar name={user?.name} size={42} />
+          <Avatar name={user?.name} size={42} uri={user?.avatar} />
         </View>
         <Text style={s.hello}>{greeting()}, {firstName(user?.name) || 'atleta'}</Text>
         <Text style={s.helloSub}>Sigue cuidando de ti,{'\n'}tu salud es tu mayor fuerza.</Text>

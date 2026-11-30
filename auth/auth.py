@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models import User
+from timeutil import subscription_expired
 
 # ─── CONFIG ─────────────────────────────────────────────
 
@@ -108,6 +109,14 @@ def get_current_user(
         raise HTTPException(
             status_code=401,
             detail="Cuenta no activa",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    # Suscripción caducada: igual que cancelada, hasta que la entrenadora la renueve
+    if subscription_expired(user):
+        raise HTTPException(
+            status_code=401,
+            detail="Suscripción caducada",
             headers={"WWW-Authenticate": "Bearer"},
         )
 

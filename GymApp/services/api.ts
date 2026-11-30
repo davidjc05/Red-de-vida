@@ -193,12 +193,6 @@ export async function changePassword(current_password: string, new_password: str
 }
 
 // Derechos del usuario: descargar sus datos (texto JSON) y borrar su cuenta
-export async function exportMyData(): Promise<string> {
-  const res = await authFetch('/auth/me/export');
-  if (!res.ok) throw new Error('No se pudieron descargar tus datos');
-  return JSON.stringify(await res.json(), null, 2);
-}
-
 export async function deleteMyAccount(password: string) {
   const res = await authFetch('/auth/me/delete', {
     method: 'POST',
@@ -222,22 +216,27 @@ export async function updateMe(fields: ProfileFields & { name?: string; weight_k
 }
 
 // Envía al propio usuario un correo de prueba de los recordatorios
-export async function sendTestReminder() {
-  const res = await authFetch('/auth/me/test-reminder', { method: 'POST' });
-  let data: any = {};
-  try { data = await res.json(); } catch {}
-  if (!res.ok) throw new Error(detailToText(data.detail, 'No se pudo enviar el correo de prueba'));
-  return data;
-}
 
 // Entrenador: aprobar un alta, cancelar la suscripción o reactivarla
-export async function setUserStatus(id: number, status: 'active' | 'suspended') {
+// Entrenadora: aprobar, renovar (1 o 2 meses), cancelar o reactivar la suscripción de un cliente
+export async function setUserStatus(id: number, status: 'active' | 'suspended', months?: 1 | 2) {
   const res = await authFetch(`/users/${id}/status`, {
     method: 'PATCH',
-    body: JSON.stringify({ status }),
+    body: JSON.stringify(months ? { status, months } : { status }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(detailToText(data.detail, 'No se pudo cambiar el estado'));
+  return data;
+}
+
+// Foto de perfil: se manda la imagen en base64 y el servidor la guarda ya reducida
+export async function uploadAvatar(image: string) {
+  const res = await authFetch('/auth/me/avatar', {
+    method: 'PUT',
+    body: JSON.stringify({ image }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(detailToText(data.detail, 'No se pudo guardar la foto'));
   return data;
 }
 

@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { useColorScheme } from '../../hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Redirect } from 'expo-router';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Svg, { Polyline } from 'react-native-svg';
@@ -798,6 +799,8 @@ function TrainerActivity() {
 export default function ActivityScreen() {
   const [role, setRole] = useState<string | null | undefined>(undefined);
   useEffect(() => { getRole().then(setRole).catch(() => setRole(null)); }, []);
+  // Correr / caminar necesita el GPS del móvil: en la web esta pantalla no existe
+  if (Platform.OS === 'web') return <Redirect href="/" />;
   if (role === undefined) return null;
   return role === 'admin' ? <TrainerActivity /> : <ClientActivity />;
 }
