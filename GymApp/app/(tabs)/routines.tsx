@@ -20,9 +20,9 @@ import { notify, confirmAction } from '../../services/ui';
 import { useRoutines, type Routine, type Exercise } from '../../hooks/useRoutines';
 
 // Mismas fuentes que calendario y perfil
-const FC  = 'BarlowCondensed-ExtraBold';
-const FB  = 'Barlow-Regular';
-const FBB = 'Barlow-Bold';
+const FC  = 'PlusJakartaSans-ExtraBold';
+const FB  = 'PlusJakartaSans-Regular';
+const FBB = 'PlusJakartaSans-Bold';
 
 // ─── Tipos builder ─────────────────────────────────────────────────────────────
 type BlockExercise = {
@@ -35,7 +35,7 @@ type User = { id: number; name: string; email: string; role: string };
 const { width } = Dimensions.get('window');
 const isTablet = width > 768;
 // Un solo tono (el de la marca) en distintas intensidades: el color no distingue bloques, lo hace el nombre
-const BLOCK_COLORS = ['#3B6D11', '#5A9E1A', '#2F5A0D', '#6FA82A', '#4A8514', '#86B84A'];
+const BLOCK_COLORS = ['#8A6100', '#B07D00', '#6E4E00', '#A3700A', '#7A5600', '#C08A00'];
 const MUSCLE_GROUPS = ['Todos', 'Calentamiento', 'Pecho', 'Espalda', 'Piernas', 'Hombros', 'Bíceps', 'Tríceps', 'Abdomen'];
 const uid = () => Date.now().toString() + Math.random().toString(36).slice(2, 6);
 
@@ -76,12 +76,12 @@ export default function RoutinesScreen() {
 
   // Misma paleta que calendario y perfil
   const C = {
-    bg:      isDark ? '#111111' : '#F2F5EE',
-    surface: isDark ? '#1A1A1A' : '#FFFFFF',
-    card:    isDark ? '#1A1A1A' : '#FFFFFF',
-    text:    isDark ? '#F2F2F0' : '#1A1A1A',
-    textSub: isDark ? '#A1A1A0' : '#5F5E5A',
-    border:  isDark ? '#2A2A2A' : '#E3E6DD',
+    bg:      isDark ? '#111111' : '#FFF7D1',
+    surface: isDark ? '#1F1B0E' : '#FFFFFF',
+    card:    isDark ? '#1F1B0E' : '#FFFFFF',
+    text:    isDark ? '#F2F2F0' : '#1F1B0E',
+    textSub: isDark ? '#A1A1A0' : '#6A6142',
+    border:  isDark ? '#2A2A2A' : '#F1E4B0',
     error:   isDark ? '#E5566F' : '#C4242A',
   };
   // Fondo suave para lo seleccionado
@@ -308,7 +308,7 @@ export default function RoutinesScreen() {
             Crea tu primer bloque, por ejemplo Calentamiento o Fuerza
           </Text>
           <TouchableOpacity style={s.emptyAddBtn} onPress={addBlock} activeOpacity={0.85}>
-            <Plus size={18} color="#fff" />
+            <Plus size={18} color={Colors.ink} />
             <Text style={s.emptyAddText}>Añadir primer bloque</Text>
           </TouchableOpacity>
         </View>
@@ -360,7 +360,7 @@ export default function RoutinesScreen() {
                         style={[s.blockEmptyHint, { borderTopColor: C.border }]}
                         onPress={() => { setSelectedBlockId(block.localId); setBuilderTab('libreria'); }}
                       >
-                        <Text style={[s.blockEmptyHintText, { color: Colors.primary }]}>
+                        <Text style={[s.blockEmptyHintText, { color: Colors.accent }]}>
                           Añadir ejercicios desde la librería
                         </Text>
                       </TouchableOpacity>
@@ -407,8 +407,8 @@ export default function RoutinesScreen() {
                         style={[s.addExBtn, { borderTopColor: C.border }]}
                         onPress={() => { setSelectedBlockId(block.localId); setBuilderTab('libreria'); }}
                       >
-                        <Plus size={16} color={Colors.primary} />
-                        <Text style={[s.addExBtnText, { color: Colors.primary }]}>Añadir ejercicio</Text>
+                        <Plus size={16} color={Colors.accent} />
+                        <Text style={[s.addExBtnText, { color: Colors.accent }]}>Añadir ejercicio</Text>
                       </TouchableOpacity>
                     )}
                   </>
@@ -421,8 +421,8 @@ export default function RoutinesScreen() {
             onPress={addBlock}
             activeOpacity={0.7}
           >
-            <Plus size={18} color={Colors.primary} />
-            <Text style={[s.addAnotherBlockText, { color: Colors.primary }]}>Añadir otro bloque</Text>
+            <Plus size={18} color={Colors.accent} />
+            <Text style={[s.addAnotherBlockText, { color: Colors.accent }]}>Añadir otro bloque</Text>
           </TouchableOpacity>
         </>
       )}
@@ -532,11 +532,11 @@ export default function RoutinesScreen() {
                 </View>
                 {alreadyAdded ? (
                   <View style={[s.libAddCircle, { borderColor: Colors.primary, backgroundColor: tint }]}>
-                    <Check size={16} color={Colors.primary} />
+                    <Check size={16} color={Colors.accent} />
                   </View>
                 ) : (
                   <View style={[s.libAddCircle, { borderColor: C.border }]}>
-                    <Plus size={18} color={selectedBlock ? Colors.primary : C.textSub} />
+                    <Plus size={18} color={selectedBlock ? Colors.accent : C.textSub} />
                   </View>
                 )}
               </TouchableOpacity>
@@ -643,7 +643,7 @@ export default function RoutinesScreen() {
                       activeOpacity={0.7}
                     >
                       <View style={[s.userAvatar, { backgroundColor: isSelected ? Colors.primary : C.bg }]}>
-                        <Text style={{ color: isSelected ? '#fff' : C.text, fontFamily: FC, fontSize: 18 }}>
+                        <Text style={{ color: isSelected ? Colors.ink : C.text, fontFamily: FC, fontSize: 18 }}>
                           {user.name?.charAt(0).toUpperCase() || '?'}
                         </Text>
                       </View>
@@ -657,7 +657,7 @@ export default function RoutinesScreen() {
                           ? { backgroundColor: Colors.primary }
                           : { borderWidth: 1, borderColor: C.border },
                       ]}>
-                        {isSelected && <Check size={14} color="#fff" />}
+                        {isSelected && <Check size={14} color={Colors.ink} />}
                       </View>
                     </TouchableOpacity>
                   );
@@ -691,7 +691,7 @@ export default function RoutinesScreen() {
               disabled={!canAssign}
             >
               {assigning
-                ? <ActivityIndicator color="#fff" />
+                ? <ActivityIndicator color={Colors.ink} />
                 : <Text style={s.btnPrimaryText}>Asignar rutina</Text>
               }
             </TouchableOpacity>
@@ -716,7 +716,7 @@ export default function RoutinesScreen() {
             <Text style={[s.modalRoutine, { color: C.text }]} numberOfLines={1}>{selectedRoutine?.name}</Text>
 
             {loadingAssignments ? (
-              <ActivityIndicator color={Colors.primary} style={{ marginVertical: 24 }} />
+              <ActivityIndicator color={Colors.accent} style={{ marginVertical: 24 }} />
             ) : routineAssignments.length === 0 ? (
               <View style={[s.emptyCard, { borderColor: C.border, marginTop: 12 }]}>
                 <Text style={[s.emptySub, { color: C.textSub }]}>Esta rutina aún no está asignada a nadie</Text>
@@ -792,7 +792,7 @@ export default function RoutinesScreen() {
               disabled={saving}
             >
               {saving
-                ? <ActivityIndicator color="#fff" size="small" />
+                ? <ActivityIndicator color={Colors.ink} size="small" />
                 : <Text style={s.builderSaveText}>
                     {editingRoutineId ? 'Actualizar' : 'Guardar'}
                   </Text>
@@ -849,7 +849,7 @@ export default function RoutinesScreen() {
                 <Text style={[s.logoutText, { color: C.textSub }]}>Salir</Text>
               </TouchableOpacity>
               <TouchableOpacity style={s.createBtn} onPress={openBuilder} activeOpacity={0.85}>
-                <Plus size={18} color="#fff" />
+                <Plus size={18} color={Colors.ink} />
                 <Text style={s.createBtnText}>Crear</Text>
               </TouchableOpacity>
             </View>
@@ -890,7 +890,7 @@ export default function RoutinesScreen() {
           {/* ── Lista ── */}
           {loading ? (
             <View style={s.center}>
-              <ActivityIndicator size="large" color={Colors.primary} />
+              <ActivityIndicator size="large" color={Colors.accent} />
               <Text style={{ color: C.textSub, marginTop: 12, fontFamily: FB, fontSize: 14 }}>Cargando rutinas…</Text>
             </View>
           ) : filteredRoutines.length === 0 ? (
@@ -903,7 +903,7 @@ export default function RoutinesScreen() {
                       Pulsa Crear para construir tu primera rutina
                     </Text>
                     <TouchableOpacity style={s.emptyAddBtn} onPress={openBuilder} activeOpacity={0.85}>
-                      <Plus size={18} color="#fff" />
+                      <Plus size={18} color={Colors.ink} />
                       <Text style={s.emptyAddText}>Crear primera rutina</Text>
                     </TouchableOpacity>
                   </>
@@ -951,7 +951,7 @@ export default function RoutinesScreen() {
                         })}
                         {totalEx > 4 && (
                           <View style={[s.exPill, { backgroundColor: tint }]}>
-                            <Text style={[s.exPillText, { color: isDark ? C.text : Colors.primary }]}>+{totalEx - 4} más</Text>
+                            <Text style={[s.exPillText, { color: isDark ? C.text : Colors.accent }]}>+{totalEx - 4} más</Text>
                           </View>
                         )}
                       </View>
@@ -965,8 +965,8 @@ export default function RoutinesScreen() {
                         activeOpacity={0.7}
                         accessibilityLabel="Asignar rutina"
                       >
-                        <UserPlus size={16} color={Colors.primary} />
-                        <Text style={[s.footerBtnText, { color: isDark ? C.text : Colors.primary }]}>Asignar</Text>
+                        <UserPlus size={16} color={Colors.accent} />
+                        <Text style={[s.footerBtnText, { color: isDark ? C.text : Colors.accent }]}>Asignar</Text>
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={[s.footerBtn, { borderRightColor: C.border }]}
@@ -1043,7 +1043,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primary,
     minHeight: 44, paddingHorizontal: 16, borderRadius: 12,
   },
-  createBtnText: { color: '#fff', fontSize: 15, fontFamily: FBB },
+  createBtnText: { color: Colors.ink, fontSize: 15, fontFamily: FBB },
 
   // ── Resumen: un contenedor dividido por líneas ──
   heroStats: {
@@ -1103,7 +1103,7 @@ const s = StyleSheet.create({
     gap: 6,
     borderRightWidth: 1,
   },
-  footerBtnText: { fontSize: 13, fontFamily: FBB },
+  footerBtnText: { fontSize: 12, fontFamily: FBB },
 
   // ── Builder ──
   builderTopbar: {
@@ -1129,7 +1129,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  builderSaveText: { color: '#fff', fontSize: 14, fontFamily: FBB },
+  builderSaveText: { color: Colors.ink, fontSize: 14, fontFamily: FBB },
   builderMain: { flex: 1, flexDirection: 'row' },
   panelLeft: { flex: 1, borderRightWidth: 1 },
   panelRight: { width: 300 },
@@ -1152,7 +1152,7 @@ const s = StyleSheet.create({
     minHeight: 48, paddingHorizontal: 20, borderRadius: 12,
     marginTop: 8,
   },
-  emptyAddText: { color: '#fff', fontSize: 15, fontFamily: FBB },
+  emptyAddText: { color: Colors.ink, fontSize: 15, fontFamily: FBB },
 
   // ── Bloques ──
   blockCard: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
@@ -1320,7 +1320,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 20,
   },
-  btnPrimaryText: { color: '#fff', fontSize: 15, fontFamily: FBB },
+  btnPrimaryText: { color: Colors.ink, fontSize: 15, fontFamily: FBB },
 
   // Asignar
   assignRow: {

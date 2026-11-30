@@ -6,15 +6,17 @@ import {
   Dimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Colors } from '../../constants/colors';
+import { Colors, Fonts, CardShadow } from '../../constants/colors';
+import { Building2, Cake, Eye, EyeOff, Globe, Lock, Mail, Phone, User } from 'lucide-react-native';
 import { register, login, getRole, homeFor } from '../../services/api';
 import { notify } from '../../services/ui';
 import { maskBirth, parseBirth } from '../../services/dates';
 
 const { width, height } = Dimensions.get('window');
 
-const GREEN = '#3B6D11';
-const GREEN_LIGHT = 'rgba(234,243,222,0.92)';
+// Estilo Limón: textos oscuros, botón amarillo y el formulario en una tarjeta blanca sobre la foto
+const GREEN = Colors.ink;
+const GREEN_LIGHT = '#FFFFFF';
 
 function getPasswordStrength(pw: string): { level: 0 | 1 | 2 | 3 | 4; label: string; color: string } {
   if (pw.length === 0) return { level: 0, label: '', color: 'transparent' };
@@ -22,7 +24,7 @@ function getPasswordStrength(pw: string): { level: 0 | 1 | 2 | 3 | 4; label: str
   if (pw.length < 8)   return { level: 2, label: 'Débil', color: '#E87B30' };
   const strong = /[A-Z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw);
   const medium = /[A-Z]/.test(pw) || /[0-9]/.test(pw);
-  if (strong) return { level: 4, label: 'Fuerte', color: GREEN };
+  if (strong) return { level: 4, label: 'Fuerte', color: Colors.success };
   if (medium) return { level: 3, label: 'Aceptable', color: '#639922' };
   return { level: 2, label: 'Débil', color: '#E87B30' };
 }
@@ -140,11 +142,11 @@ export default function RegisterScreen() {
             {/* NOMBRE */}
             <Text style={s.fieldLabel}>Nombre</Text>
             <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>👤</Text>
+              <View style={s.inputIcon}><User size={18} color={Colors.accent} /></View>
               <TextInput
                 style={s.input}
                 placeholder="Tu nombre"
-                placeholderTextColor="rgba(59,109,17,0.45)"
+                placeholderTextColor="rgba(31,27,14,0.38)"
                 autoCapitalize="words"
                 value={name}
                 onChangeText={setName}
@@ -154,11 +156,11 @@ export default function RegisterScreen() {
             {/* EMAIL */}
             <Text style={s.fieldLabel}>Email</Text>
             <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>✉️</Text>
+              <View style={s.inputIcon}><Mail size={18} color={Colors.accent} /></View>
               <TextInput
                 style={s.input}
                 placeholder="tu@email.com"
-                placeholderTextColor="rgba(59,109,17,0.45)"
+                placeholderTextColor="rgba(31,27,14,0.38)"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -170,11 +172,11 @@ export default function RegisterScreen() {
             {/* TELÉFONO */}
             <Text style={s.fieldLabel}>Teléfono</Text>
             <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>📞</Text>
+              <View style={s.inputIcon}><Phone size={18} color={Colors.accent} /></View>
               <TextInput
                 style={s.input}
                 placeholder="600 123 456"
-                placeholderTextColor="rgba(59,109,17,0.45)"
+                placeholderTextColor="rgba(31,27,14,0.38)"
                 keyboardType="phone-pad"
                 value={phone}
                 onChangeText={setPhone}
@@ -184,11 +186,11 @@ export default function RegisterScreen() {
             {/* PAÍS */}
             <Text style={s.fieldLabel}>País</Text>
             <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>🌍</Text>
+              <View style={s.inputIcon}><Globe size={18} color={Colors.accent} /></View>
               <TextInput
                 style={s.input}
                 placeholder="España"
-                placeholderTextColor="rgba(59,109,17,0.45)"
+                placeholderTextColor="rgba(31,27,14,0.38)"
                 autoCapitalize="words"
                 value={country}
                 onChangeText={setCountry}
@@ -198,11 +200,11 @@ export default function RegisterScreen() {
             {/* CIUDAD */}
             <Text style={s.fieldLabel}>Ciudad</Text>
             <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>🏙️</Text>
+              <View style={s.inputIcon}><Building2 size={18} color={Colors.accent} /></View>
               <TextInput
                 style={s.input}
                 placeholder="Madrid"
-                placeholderTextColor="rgba(59,109,17,0.45)"
+                placeholderTextColor="rgba(31,27,14,0.38)"
                 autoCapitalize="words"
                 value={city}
                 onChangeText={setCity}
@@ -212,11 +214,11 @@ export default function RegisterScreen() {
             {/* FECHA DE NACIMIENTO */}
             <Text style={s.fieldLabel}>Fecha de nacimiento</Text>
             <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>🎂</Text>
+              <View style={s.inputIcon}><Cake size={18} color={Colors.accent} /></View>
               <TextInput
                 style={s.input}
                 placeholder="DD/MM/AAAA"
-                placeholderTextColor="rgba(59,109,17,0.45)"
+                placeholderTextColor="rgba(31,27,14,0.38)"
                 keyboardType="number-pad"
                 maxLength={10}
                 value={birth}
@@ -227,17 +229,17 @@ export default function RegisterScreen() {
             {/* CONTRASEÑA */}
             <Text style={s.fieldLabel}>Contraseña</Text>
             <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>🔒</Text>
+              <View style={s.inputIcon}><Lock size={18} color={Colors.accent} /></View>
               <TextInput
                 style={[s.input, { flex: 1 }]}
                 placeholder="Mínimo 8 caracteres"
-                placeholderTextColor="rgba(59,109,17,0.45)"
+                placeholderTextColor="rgba(31,27,14,0.38)"
                 secureTextEntry={!showPw}
                 value={password}
                 onChangeText={setPassword}
               />
               <TouchableOpacity onPress={() => setShowPw(v => !v)} style={s.eyeBtn}>
-                <Text style={s.eyeIcon}>{showPw ? '🙈' : '👁️'}</Text>
+                {showPw ? <EyeOff size={20} color={Colors.textSecondary} /> : <Eye size={20} color={Colors.textSecondary} />}
               </TouchableOpacity>
             </View>
 
@@ -250,7 +252,7 @@ export default function RegisterScreen() {
                       key={i}
                       style={[
                         s.strengthBar,
-                        { backgroundColor: i <= strength.level ? strength.color : 'rgba(59,109,17,0.15)' },
+                        { backgroundColor: i <= strength.level ? strength.color : Colors.primaryLight },
                       ]}
                     />
                   ))}
@@ -266,19 +268,19 @@ export default function RegisterScreen() {
             <View style={[
               s.inputWrap,
               passwordsMismatch && { borderColor: '#EF4444' },
-              passwordsMatch    && { borderColor: GREEN },
+              passwordsMatch    && { borderColor: Colors.success },
             ]}>
-              <Text style={s.inputIcon}>🔒</Text>
+              <View style={s.inputIcon}><Lock size={18} color={Colors.accent} /></View>
               <TextInput
                 style={[s.input, { flex: 1 }]}
                 placeholder="Repite tu contraseña"
-                placeholderTextColor="rgba(59,109,17,0.45)"
+                placeholderTextColor="rgba(31,27,14,0.38)"
                 secureTextEntry={!showPw2}
                 value={password2}
                 onChangeText={setPassword2}
               />
               <TouchableOpacity onPress={() => setShowPw2(v => !v)} style={s.eyeBtn}>
-                <Text style={s.eyeIcon}>{showPw2 ? '🙈' : '👁️'}</Text>
+                {showPw2 ? <EyeOff size={20} color={Colors.textSecondary} /> : <Eye size={20} color={Colors.textSecondary} />}
               </TouchableOpacity>
             </View>
             {passwordsMismatch && (
@@ -316,7 +318,7 @@ export default function RegisterScreen() {
               activeOpacity={0.85}
             >
               {loading
-                ? <ActivityIndicator color="#fff" />
+                ? <ActivityIndicator color={Colors.ink} />
                 : <Text style={s.btnText}>Crear cuenta</Text>
               }
             </TouchableOpacity>
@@ -341,7 +343,7 @@ const s = StyleSheet.create({
   bg: { flex: 1, width, height },
   overlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(240,248,232,0.25)',
+    backgroundColor: 'rgba(255,247,209,0.30)',
   },
   kav: { flex: 1 },
   scroll: {
@@ -363,7 +365,7 @@ const s = StyleSheet.create({
   backText: {
     fontSize: 15,
     color: GREEN,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
   },
   logo: {
     width: 110,
@@ -372,18 +374,24 @@ const s = StyleSheet.create({
   subtitle: {
     fontSize: 13,
     color: GREEN,
-    fontWeight: '500',
+    fontFamily: Fonts.semibold,
     marginTop: 6,
     opacity: 0.7,
   },
 
   // Form
   formSection: {
-    paddingHorizontal: 28,
+    marginHorizontal: 18,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 18,
+    backgroundColor: 'rgba(255,255,255,0.94)',
+    borderRadius: 26,
+    ...CardShadow,
   },
   fieldLabel: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
     color: GREEN,
     marginBottom: 8,
     marginTop: 4,
@@ -394,15 +402,15 @@ const s = StyleSheet.create({
     backgroundColor: GREEN_LIGHT,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(59,109,17,0.15)',
+    borderColor: Colors.border,
     paddingHorizontal: 14,
     marginBottom: 14,
     minHeight: 54,
-    shadowColor: GREEN,
+    shadowColor: '#785A00',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 1,
   },
   inputIcon: {
     fontSize: 16,
@@ -412,7 +420,7 @@ const s = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     color: GREEN,
-    fontWeight: '500',
+    fontFamily: Fonts.semibold,
     paddingVertical: 0,
   },
   eyeBtn: { padding: 4 },
@@ -438,7 +446,7 @@ const s = StyleSheet.create({
   },
   strengthLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
     minWidth: 64,
     textAlign: 'right',
   },
@@ -452,8 +460,8 @@ const s = StyleSheet.create({
   },
   successText: {
     fontSize: 12,
-    color: GREEN,
-    fontWeight: '600',
+    color: Colors.success,
+    fontFamily: Fonts.semibold,
     marginTop: -8,
     marginBottom: 8,
     marginLeft: 4,
@@ -461,35 +469,33 @@ const s = StyleSheet.create({
 
   // Botón
   btnPrimary: {
-    backgroundColor: GREEN,
+    backgroundColor: Colors.primary,
     borderRadius: 30,
     paddingVertical: 17,
     alignItems: 'center',
     marginTop: 12,
     marginBottom: 20,
-    shadowColor: GREEN,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 6,
+    // borde inferior más oscuro: efecto botón "pulsable"
+    borderBottomWidth: 4,
+    borderBottomColor: Colors.primaryDark,
   },
   btnText: {
-    color: '#fff',
+    color: Colors.ink,
     fontSize: 17,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.3,
   },
 
   // Login
   consentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 14, marginBottom: 4 },
   checkbox: {
-    width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: GREEN,
+    width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: Colors.primaryDark,
     alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', marginTop: 1,
   },
-  checkboxOn: { backgroundColor: GREEN },
-  checkMark: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
-  consentText: { flex: 1, fontSize: 13, lineHeight: 19, color: '#1A1A1A' },
-  consentLink: { color: GREEN, fontWeight: '700', textDecorationLine: 'underline' },
+  checkboxOn: { backgroundColor: Colors.primary },
+  checkMark: { color: Colors.ink, fontSize: 14, fontFamily: Fonts.extrabold,},
+  consentText: { flex: 1, fontSize: 13, lineHeight: 19, color: '#1F1B0E' },
+  consentLink: { color: GREEN, fontFamily: Fonts.bold, textDecorationLine: 'underline' },
   loginRow: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -497,11 +503,11 @@ const s = StyleSheet.create({
   },
   loginHint: {
     fontSize: 14,
-    color: 'rgba(59,109,17,0.65)',
+    color: Colors.textSecondary,
   },
   loginLink: {
     fontSize: 14,
     color: GREEN,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
   },
 });

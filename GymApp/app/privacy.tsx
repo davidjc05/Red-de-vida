@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Colors } from '../constants/colors';
+import { Colors, Fonts } from '../constants/colors';
 import { PRIVACY_SECTIONS, PRIVACY_UPDATED } from '../constants/legal';
 
 export default function PrivacyScreen() {
@@ -40,7 +40,7 @@ const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.background },
   header: { paddingHorizontal: 16, paddingTop: 8 },
   backBtn: { alignSelf: 'flex-start', paddingVertical: 8, paddingRight: 12 },
-  backText: { fontSize: 16, color: Colors.primary, fontWeight: '700' },
+  backText: { fontSize: 16, color: Colors.accent, fontFamily: Fonts.bold,},
   content: { padding: 16, paddingBottom: 48, alignItems: 'center' },
   card: {
     width: '100%',
@@ -51,9 +51,9 @@ const s = StyleSheet.create({
     borderColor: Colors.border,
     padding: 20,
   },
-  title: { fontSize: 24, fontWeight: '800', color: Colors.textPrimary },
+  title: { fontSize: 24, fontFamily: Fonts.extrabold, color: Colors.textPrimary },
   updated: { fontSize: 13, color: Colors.textMuted, marginTop: 4, marginBottom: 8 },
   section: { marginTop: 16 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: Colors.primaryDark, marginBottom: 6 },
+  sectionTitle: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.ink, marginBottom: 6 },
   body: { fontSize: 14, lineHeight: 21, color: Colors.textSecondary },
 });

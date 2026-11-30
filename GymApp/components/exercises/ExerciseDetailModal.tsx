@@ -48,7 +48,7 @@ export default function ExerciseDetailModal({ exercise, onClose }: DetailModalPr
             )}
             {exercise.video_url && (
               <TouchableOpacity style={s.videoButton} onPress={() => Linking.openURL(exercise.video_url!)} activeOpacity={0.8}>
-                <View style={s.videoButtonIcon}><Text style={{ color: G.white, fontSize: 14 }}>▶</Text></View>
+                <View style={s.videoButtonIcon}><Text style={{ color: G.ink, fontSize: 14 }}>▶</Text></View>
                 <Text style={s.videoButtonText}>Ver vídeo del ejercicio</Text>
               </TouchableOpacity>
             )}
@@ -84,7 +84,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#E3E6DD',
+    borderBottomColor: '#F1E4B0',
     backgroundColor: G.white,
   },
 
@@ -131,7 +131,7 @@ const s = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: G.bgPage,
     borderWidth: 1,
-    borderColor: '#E3E6DD',
+    borderColor: '#F1E4B0',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -165,7 +165,7 @@ const s = StyleSheet.create({
     borderRadius: 10,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E3E6DD',
+    borderColor: '#F1E4B0',
     marginBottom: 8,
   },
 
@@ -190,14 +190,14 @@ const s = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: G.primaryDark,
+    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   videoButtonText: {
     fontSize: 15,
-    color: G.white,
+    color: G.ink,
     fontFamily: FBB,
     flex: 1,
   },

@@ -3,7 +3,7 @@ import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacit
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { copyWeek, getUsers } from '../services/api';
 import { notify } from '../services/ui';
-import { Colors } from '../constants/colors';
+import { Colors, Fonts } from '../constants/colors';
 
 // "Copiar semana" (entrenadora): copia las rutinas de una semana de un cliente a otra semana
 // y/o a otros clientes, y se puede repetir varias semanas seguidas.
@@ -127,7 +127,7 @@ export default function CopyWeekModal({ visible, onClose, onDone, C, initialDate
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
     >
-      <Text style={{ color: on ? '#FFFFFF' : C.text, fontSize: 13, fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: on ? Colors.ink : C.text, fontSize: 13, fontFamily: Fonts.semibold }}>{label}</Text>
     </TouchableOpacity>
   );
 
@@ -191,14 +191,14 @@ export default function CopyWeekModal({ visible, onClose, onDone, C, initialDate
 
           <View style={s.btns}>
             <TouchableOpacity style={[s.btnCancel, { borderColor: C.border }]} onPress={onClose} disabled={saving}>
-              <Text style={{ color: C.sub, fontWeight: '700', fontSize: 15 }}>Cancelar</Text>
+              <Text style={{ color: C.sub, fontFamily: Fonts.bold, fontSize: 15 }}>Cancelar</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[s.btnOk, { opacity: canCopy ? 1 : 0.5 }]}
               onPress={submit}
               disabled={!canCopy}
             >
-              {saving ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>Copiar</Text>}
+              {saving ? <ActivityIndicator color={Colors.ink} /> : <Text style={{ color: Colors.ink, fontFamily: Fonts.bold, fontSize: 15 }}>Copiar</Text>}
             </TouchableOpacity>
           </View>
         </View>
@@ -210,14 +210,14 @@ export default function CopyWeekModal({ visible, onClose, onDone, C, initialDate
 const s = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end', alignItems: 'center' },
   card: { width: '100%', maxWidth: 560, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, gap: 14 },
-  title: { fontSize: 20, fontWeight: '800' },
-  label: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
+  title: { fontSize: 20, fontFamily: Fonts.extrabold,},
+  label: { fontSize: 12, fontFamily: Fonts.bold, textTransform: 'uppercase', letterSpacing: 0.4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, borderWidth: 1 },
   stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 12 },
   stepBtn: { padding: 12, minWidth: 48, alignItems: 'center' },
-  stepSign: { fontSize: 22, fontWeight: '700' },
-  stepText: { flex: 1, textAlign: 'center', fontSize: 15, fontWeight: '700' },
+  stepSign: { fontSize: 22, fontFamily: Fonts.bold,},
+  stepText: { flex: 1, textAlign: 'center', fontSize: 15, fontFamily: Fonts.bold,},
   summary: { fontSize: 13, lineHeight: 19, padding: 12, borderRadius: 12 },
   btns: { flexDirection: 'row', gap: 10 },
   btnCancel: { flex: 1, height: 48, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

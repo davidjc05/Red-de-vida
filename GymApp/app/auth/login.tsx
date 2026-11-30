@@ -14,7 +14,8 @@ import {
   Dimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Colors } from '../../constants/colors';
+import { Colors, Fonts, CardShadow } from '../../constants/colors';
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react-native';
 import { login, getRole, homeFor } from '../../services/api';
 import { notify } from '../../services/ui';
 
@@ -83,11 +84,11 @@ export default function LoginScreen() {
             {/* EMAIL */}
             <Text style={s.fieldLabel}>Email</Text>
             <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>✉️</Text>
+              <View style={s.inputIcon}><Mail size={18} color={Colors.accent} /></View>
               <TextInput
                 style={s.input}
                 placeholder="tu@email.com"
-                placeholderTextColor="rgba(59,109,17,0.45)"
+                placeholderTextColor="rgba(31,27,14,0.38)"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -99,11 +100,11 @@ export default function LoginScreen() {
             {/* CONTRASEÑA */}
             <Text style={s.fieldLabel}>Contraseña</Text>
             <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>🔒</Text>
+              <View style={s.inputIcon}><Lock size={18} color={Colors.accent} /></View>
               <TextInput
                 style={[s.input, { flex: 1 }]}
                 placeholder="••••••••"
-                placeholderTextColor="rgba(59,109,17,0.45)"
+                placeholderTextColor="rgba(31,27,14,0.38)"
                 secureTextEntry={!showPassword}
                 value={password}
                 onChangeText={setPassword}
@@ -112,7 +113,7 @@ export default function LoginScreen() {
                 onPress={() => setShowPassword(v => !v)}
                 style={s.eyeBtn}
               >
-                <Text style={s.eyeIcon}>{showPassword ? '🙈' : '👁️'}</Text>
+                {showPassword ? <EyeOff size={20} color={Colors.textSecondary} /> : <Eye size={20} color={Colors.textSecondary} />}
               </TouchableOpacity>
             </View>
 
@@ -124,7 +125,7 @@ export default function LoginScreen() {
               activeOpacity={0.85}
             >
               {loading
-                ? <ActivityIndicator color="#fff" />
+                ? <ActivityIndicator color={Colors.ink} />
                 : <Text style={s.btnText}>Iniciar sesión</Text>
               }
             </TouchableOpacity>
@@ -150,15 +151,15 @@ export default function LoginScreen() {
   );
 }
 
-const GREEN = '#3B6D11';
-const GREEN_LIGHT = 'rgba(234,243,222,0.92)';
-const GREEN_MID = 'rgba(59,109,17,0.12)';
+// Estilo Limón: textos oscuros, botón amarillo y el formulario en una tarjeta blanca sobre la foto
+const GREEN = Colors.ink;
+const GREEN_LIGHT = '#FFFFFF';
 
 const s = StyleSheet.create({
   bg: { flex: 1, width, height },
   overlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(240,248,232,0.25)',
+    backgroundColor: 'rgba(255,247,209,0.30)',
   },
   kav: { flex: 1 },
   scroll: {
@@ -180,12 +181,18 @@ const s = StyleSheet.create({
 
   // Form
   formSection: {
-    paddingHorizontal: 28,
+    marginHorizontal: 18,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 18,
+    backgroundColor: 'rgba(255,255,255,0.94)',
+    borderRadius: 26,
+    ...CardShadow,
     gap: 0,
   },
   fieldLabel: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
     color: GREEN,
     marginBottom: 8,
     marginTop: 4,
@@ -196,16 +203,16 @@ const s = StyleSheet.create({
     backgroundColor: GREEN_LIGHT,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(59,109,17,0.15)',
+    borderColor: Colors.border,
     paddingHorizontal: 14,
     marginBottom: 16,
     minHeight: 54,
     // Glassmorphism suave
-    shadowColor: GREEN,
+    shadowColor: '#785A00',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 1,
   },
   inputIcon: {
     fontSize: 16,
@@ -215,7 +222,7 @@ const s = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     color: GREEN,
-    fontWeight: '500',
+    fontFamily: Fonts.semibold,
     paddingVertical: 0,
   },
   eyeBtn: { padding: 4 },
@@ -223,22 +230,20 @@ const s = StyleSheet.create({
 
   // Botón
   btnPrimary: {
-    backgroundColor: GREEN,
+    backgroundColor: Colors.primary,
     borderRadius: 30,
     paddingVertical: 17,
     alignItems: 'center',
     marginTop: 8,
     marginBottom: 20,
-    shadowColor: GREEN,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 6,
+    // borde inferior más oscuro: efecto botón "pulsable"
+    borderBottomWidth: 4,
+    borderBottomColor: Colors.primaryDark,
   },
   btnText: {
-    color: '#fff',
+    color: Colors.ink,
     fontSize: 17,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.3,
   },
 
@@ -249,8 +254,8 @@ const s = StyleSheet.create({
   },
   forgot: {
     fontSize: 13,
-    color: GREEN,
-    fontWeight: '500',
+    color: Colors.accent,
+    fontFamily: Fonts.semibold,
   },
 
   // Registro
@@ -261,11 +266,11 @@ const s = StyleSheet.create({
   },
   registerHint: {
     fontSize: 14,
-    color: 'rgba(59,109,17,0.65)',
+    color: Colors.textSecondary,
   },
   registerLink: {
     fontSize: 14,
     color: GREEN,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
   },
 });

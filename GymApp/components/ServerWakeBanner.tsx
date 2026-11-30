@@ -13,7 +13,7 @@ export default function ServerWakeBanner() {
   return (
     <View style={s.wrap} pointerEvents="none">
       <View style={s.box}>
-        <ActivityIndicator size="small" color="#3B6D11" />
+        <ActivityIndicator size="small" color="#8A6100" />
         <Text style={s.text}>
           Despertando el servidor… la primera vez puede tardar hasta un minuto.
         </Text>
@@ -35,13 +35,13 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#EAF3DE',
-    borderColor: '#3B6D11',
+    backgroundColor: '#FFF1B0',
+    borderColor: '#E0A800',
     borderWidth: 1,
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 14,
     maxWidth: 520,
   },
-  text: { color: '#27500A', fontSize: 13, flexShrink: 1 },
+  text: { color: '#1F1B0E', fontSize: 13, flexShrink: 1 },
 });

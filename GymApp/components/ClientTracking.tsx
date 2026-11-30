@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { getClientHistory, ClientHistory, HistoryWorkout } from '../services/api';
 
+import { Fonts } from '../constants/colors';
 // Seguimiento de clientes (entrenadora): al tocar un cliente se despliegan todos sus entrenos
 // con su día; al tocar un entreno se despliegan sus ejercicios con peso y repeticiones.
 
@@ -167,26 +168,26 @@ function Workout({ w, C, open, onToggle }: { w: HistoryWorkout; C: any; open: bo
 const s = StyleSheet.create({
   section: { gap: 12, marginBottom: 8, marginTop: 16 },
   header: { gap: 2 },
-  title: { fontSize: 17, fontWeight: '700' },
+  title: { fontSize: 17, fontFamily: Fonts.bold,},
   sub: { fontSize: 13 },
   card: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
   clientRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingVertical: 8, paddingHorizontal: 16 },
-  clientName: { fontSize: 15, fontWeight: '700' },
+  clientName: { fontSize: 15, fontFamily: Fonts.bold,},
   clientEmail: { fontSize: 12 },
   body: { borderTopWidth: 1, padding: 12, gap: 8 },
   empty: { fontSize: 13, textAlign: 'center', paddingVertical: 8 },
   workout: { borderRadius: 12, borderWidth: 1, overflow: 'hidden' },
   workoutRow: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 },
-  day: { fontSize: 14, fontWeight: '700' },
+  day: { fontSize: 14, fontFamily: Fonts.bold,},
   routine: { fontSize: 12 },
   pill: { paddingHorizontal: 10, height: 22, borderRadius: 99, justifyContent: 'center' },
-  pillText: { fontSize: 12, fontWeight: '700' },
+  pillText: { fontSize: 12, fontFamily: Fonts.bold,},
   exercises: { borderTopWidth: 1, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
   note: { fontSize: 12, fontStyle: 'italic', paddingBottom: 4 },
   exRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
-  exName: { fontSize: 14, fontWeight: '600' },
+  exName: { fontSize: 14, fontFamily: Fonts.semibold,},
   exPlan: { fontSize: 12 },
-  exLog: { fontSize: 14, fontWeight: '700' },
+  exLog: { fontSize: 14, fontFamily: Fonts.bold,},
   setsList: { paddingLeft: 12, paddingBottom: 6, gap: 2 },
   setRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
 });

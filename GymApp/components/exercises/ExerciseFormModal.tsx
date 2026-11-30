@@ -129,7 +129,7 @@ export default function ExerciseFormModal({ mode, visible, exercise = null, onCl
               </TouchableOpacity>
               <TouchableOpacity style={[s.btnSave, { opacity: saving ? 0.6 : 1 }]} onPress={handleSave} disabled={saving}>
                 {saving
-                  ? <ActivityIndicator size="small" color={G.white} />
+                  ? <ActivityIndicator size="small" color={G.ink} />
                   : <Text style={s.btnSaveText}>{t.save}</Text>
                 }
               </TouchableOpacity>
@@ -235,7 +235,7 @@ const s = StyleSheet.create({
   },
 
   modalChipTextActive: {
-    color: G.white,
+    color: G.ink,
   },
 
   modalActions: {
@@ -271,7 +271,7 @@ const s = StyleSheet.create({
   },
 
   btnSaveText: {
-    color: G.white,
+    color: G.ink,
     fontSize: 17,
     letterSpacing: 0.5,
     fontFamily: FC,

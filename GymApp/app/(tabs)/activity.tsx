@@ -14,9 +14,9 @@ import { getMe, getRole, saveActivity, getClientActivities } from '../../service
 
 const { width } = Dimensions.get('window');
 
-const FC  = 'BarlowCondensed-ExtraBold';
-const FB  = 'Barlow-Regular';
-const FBB = 'Barlow-Bold';
+const FC  = 'PlusJakartaSans-ExtraBold';
+const FB  = 'PlusJakartaSans-Regular';
+const FBB = 'PlusJakartaSans-Bold';
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 type Coord = { latitude: number; longitude: number };
@@ -130,11 +130,11 @@ function PaceChart({ paces, isDark }: { paces: number[]; isDark: boolean }) {
 function BigMetric({ value, label, unit, color, isDark }: {
   value: string; label: string; unit: string; color: string; isDark: boolean;
 }) {
-  const bg = isDark ? '#1A1A1A' : '#FFFFFF';
-  const text = isDark ? '#F2F2F0' : '#1A1A1A';
-  const sub = isDark ? '#A1A1A0' : '#5F5E5A';
+  const bg = isDark ? '#1F1B0E' : '#FFFFFF';
+  const text = isDark ? '#F2F2F0' : '#1F1B0E';
+  const sub = isDark ? '#A1A1A0' : '#6A6142';
   return (
-    <View style={[bm.card, { backgroundColor: bg, borderColor: isDark ? '#2A2A2A' : '#E3E6DD' }]}>
+    <View style={[bm.card, { backgroundColor: bg, borderColor: isDark ? '#2A2A2A' : '#F1E4B0' }]}>
       <Text style={[bm.label, { color: sub }]}>{label}</Text>
       <Text style={[bm.value, { color: text }]}>{value}</Text>
       <Text style={[bm.unit, { color: sub }]}>{unit}</Text>
@@ -154,11 +154,11 @@ function ClientActivity() {
   const isDark = useColorScheme() === 'dark';
 
   const C = {
-    bg:      isDark ? '#111111' : '#F2F5EE',
-    surface: isDark ? '#1A1A1A' : '#FFFFFF',
-    text:    isDark ? '#F2F2F0' : '#1A1A1A',
-    textSub: isDark ? '#A1A1A0' : '#5F5E5A',
-    border:  isDark ? '#2A2A2A' : '#E3E6DD',
+    bg:      isDark ? '#111111' : '#FFF7D1',
+    surface: isDark ? '#1F1B0E' : '#FFFFFF',
+    text:    isDark ? '#F2F2F0' : '#1F1B0E',
+    textSub: isDark ? '#A1A1A0' : '#6A6142',
+    border:  isDark ? '#2A2A2A' : '#F1E4B0',
     error:   '#EF4444',
   };
 
@@ -476,7 +476,7 @@ function ClientActivity() {
               {kindLabel} · Aquí tienes tu resumen
             </Text>
             {savedOk === true && (
-              <Text style={[s.summarySub, { color: Colors.primary, fontFamily: FBB }]}>
+              <Text style={[s.summarySub, { color: Colors.accent, fontFamily: FBB }]}>
                 {synced === true
                   ? 'Guardada y enviada a tu entrenador'
                   : synced === false
@@ -499,7 +499,7 @@ function ClientActivity() {
               </View>
               <View style={[s.summaryDivider, { backgroundColor: C.border }]} />
               <View style={s.summaryItem}>
-                <Text style={[s.summaryVal, { color: Colors.primary }]}>{distanceKm.toFixed(2)}</Text>
+                <Text style={[s.summaryVal, { color: Colors.accent }]}>{distanceKm.toFixed(2)}</Text>
                 <Text style={[s.summaryLbl, { color: C.textSub }]}>km</Text>
               </View>
             </View>
@@ -573,10 +573,10 @@ function ClientActivity() {
                   style={[
                     s.typeCard,
                     { backgroundColor: C.surface, borderColor: C.border },
-                    active && { backgroundColor: Colors.primaryDark, borderColor: Colors.primaryDark },
+                    active && { backgroundColor: Colors.primary, borderColor: Colors.primaryDark },
                   ]}
                 >
-                  <Text style={[s.typeLabel, { color: active ? '#fff' : C.text }]}>{t.label}</Text>
+                  <Text style={[s.typeLabel, { color: active ? Colors.ink : C.text }]}>{t.label}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -626,7 +626,7 @@ function ClientActivity() {
 
         {/* Estado */}
         <View style={s.statusRow}>
-          <View style={[s.statusDot, { backgroundColor: state === 'running' ? Colors.primary : '#F59E0B' }]} />
+          <View style={[s.statusDot, { backgroundColor: state === 'running' ? Colors.success : '#F59E0B' }]} />
           <Text style={[s.statusText, { color: C.textSub }]}>
             {state === 'running' ? 'En marcha' : 'En pausa'} · {kindLabel}
           </Text>
@@ -641,7 +641,7 @@ function ClientActivity() {
         {/* Métricas principales */}
         <View style={s.metricsRow}>
           <BigMetric value={distanceKm.toFixed(2)} label="Distancia" unit="km" color="#6366F1" isDark={isDark} />
-          <BigMetric value={speedKmh.toFixed(1)} label="Velocidad" unit="km/h" color={Colors.primary} isDark={isDark} />
+          <BigMetric value={speedKmh.toFixed(1)} label="Velocidad" unit="km/h" color={Colors.accent} isDark={isDark} />
         </View>
         <View style={s.metricsRow}>
           <BigMetric value={formatPace(paceSecPerKm)} label="Ritmo" unit="min/km" color="#F59E0B" isDark={isDark} />
@@ -670,7 +670,7 @@ function ClientActivity() {
             </TouchableOpacity>
           ) : (
             <TouchableOpacity style={[s.controlBtn, { backgroundColor: Colors.primary, borderColor: Colors.primary }]} onPress={resumeTracking}>
-              <Text style={[s.controlLabel, { color: '#fff' }]}>Continuar</Text>
+              <Text style={[s.controlLabel, { color: Colors.ink }]}>Continuar</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity style={[s.controlBtn, { backgroundColor: 'transparent', borderColor: '#E9A5A4' }]} onPress={finishActivity}>
@@ -695,11 +695,11 @@ function paceText(elapsed: number, distanceM: number): string {
 function TrainerActivity() {
   const isDark = useColorScheme() === 'dark';
   const C = {
-    bg:      isDark ? '#111111' : '#F2F5EE',
-    surface: isDark ? '#1A1A1A' : '#FFFFFF',
-    text:    isDark ? '#F2F2F0' : '#1A1A1A',
-    sub:     isDark ? '#A1A1A0' : '#5F5E5A',
-    border:  isDark ? '#2A2A2A' : '#E3E6DD',
+    bg:      isDark ? '#111111' : '#FFF7D1',
+    surface: isDark ? '#1F1B0E' : '#FFFFFF',
+    text:    isDark ? '#F2F2F0' : '#1F1B0E',
+    sub:     isDark ? '#A1A1A0' : '#6A6142',
+    border:  isDark ? '#2A2A2A' : '#F1E4B0',
   };
   const [groups, setGroups] = useState<ClientGroup[]>([]);
   const [loading, setLoading] = useState(true);
@@ -765,7 +765,7 @@ function TrainerActivity() {
                   )}
                   {g.activities.map(a => (
                     <View key={a.id} style={{ backgroundColor: C.bg, borderColor: C.border, borderWidth: 1, borderRadius: 10, padding: 12, gap: 8 }}>
-                      <Text style={{ fontSize: 14, fontFamily: FBB, color: Colors.primary }}>
+                      <Text style={{ fontSize: 14, fontFamily: FBB, color: Colors.accent }}>
                         {kindName(a.kind)} · {fmtDate(a.started_at)}
                       </Text>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -816,8 +816,8 @@ const s = StyleSheet.create({
   statItem: { alignItems: 'center', gap: 2 },
   statVal: { fontSize: 32, lineHeight: 34, fontFamily: FC },
   statLbl: { fontSize: 12, fontFamily: FB },
-  startBtn: { borderRadius: 12, paddingVertical: 18, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 12 },
-  startBtnText: { color: '#fff', fontSize: 22, fontFamily: FC, letterSpacing: 0.5 },
+  startBtn: { borderRadius: 999, paddingVertical: 18, borderBottomWidth: 4, borderBottomColor: Colors.primaryDark, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 12 },
+  startBtnText: { color: Colors.ink, fontSize: 22, fontFamily: FC, letterSpacing: 0.5 },
   webNote: { borderRadius: 12, borderWidth: 1, padding: 12 },
   // Running
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -844,5 +844,5 @@ const s = StyleSheet.create({
   summaryDividerH: { height: 1 },
   sectionTitle: { fontSize: 15, fontFamily: FBB },
   btnPrimary: { borderRadius: 12, paddingVertical: 16, alignItems: 'center' },
-  btnPrimaryText: { color: '#fff', fontSize: 16, fontFamily: FBB },
+  btnPrimaryText: { color: Colors.ink, fontSize: 16, fontFamily: FBB },
 });

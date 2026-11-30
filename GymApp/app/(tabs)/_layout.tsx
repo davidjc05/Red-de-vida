@@ -1,6 +1,7 @@
 import { Tabs, Redirect, useRouter } from 'expo-router';
-import { Platform } from 'react-native';
-import { Colors } from '../../constants/colors';
+import React from 'react';
+import { Platform, View } from 'react-native';
+import { Colors, Fonts } from '../../constants/colors';
 import { useEffect, useState } from 'react';
 import { getMe, getToken, setOnUnauthorized } from '../../services/api';
 
@@ -12,6 +13,18 @@ import {
   Activity,
   User,
 } from 'lucide-react-native';
+
+// Icono de pestaña: la activa lleva una pastilla amarilla detrás
+function TabIcon({ Icon, color, focused }: { Icon: React.ComponentType<{ size?: number; color?: string }>; color: string; focused: boolean }) {
+  return (
+    <View style={{
+      backgroundColor: focused ? Colors.primaryMid : 'transparent',
+      borderRadius: 14, paddingHorizontal: 16, paddingVertical: 4,
+    }}>
+      <Icon size={20} color={color} />
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const router = useRouter();
@@ -48,41 +61,23 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
 
-        tabBarActiveTintColor: '#111111',
-        tabBarInactiveTintColor: '#777777',
+        tabBarActiveTintColor: Colors.ink,
+        tabBarInactiveTintColor: '#8C8466',
 
+        // Barra blanca a todo lo ancho, con una línea fina amarilla arriba (estilo Limón)
         tabBarStyle: {
-          height: 78,
-
+          height: 80,
           backgroundColor: '#FFFFFF',
-
-          borderTopLeftRadius: 22,
-          borderTopRightRadius: 22,
-
-          borderWidth: 1,
-          borderBottomWidth: 0,
-          borderColor: '#DADADA',
-
-          shadowColor: '#000',
-          shadowOffset: {
-            width: 0,
-            height: -2,
-          },
-          shadowOpacity: 0.08,
-          shadowRadius: 10,
-
-          elevation: 10,
-
+          borderTopWidth: 1,
+          borderTopColor: '#F5EBC4',
           paddingTop: 8,
-          paddingBottom: 10,
-
-          overflow: 'hidden',
+          paddingBottom: 12,
         },
 
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
-          marginBottom: 8,
+          fontSize: 11,
+          fontFamily: Fonts.semibold,
+          marginTop: 2,
         },
       }}
     >
@@ -92,8 +87,8 @@ export default function TabsLayout() {
           title: 'Inicio',
           // En la web no hay podómetro, así que la pestaña Inicio solo existe en la app móvil
           href: Platform.OS === 'web' ? null : undefined,
-          tabBarIcon: ({ color }) => (
-            <House size={20} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon Icon={House} color={String(color)} focused={focused} />
           ),
         }}
       />
@@ -102,8 +97,8 @@ export default function TabsLayout() {
         name="calendar"
         options={{
           title: 'Calendario',
-          tabBarIcon: ({ color }) => (
-            <CalendarDays size={20} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon Icon={CalendarDays} color={String(color)} focused={focused} />
           ),
         }}
       />
@@ -112,8 +107,8 @@ export default function TabsLayout() {
         name="exercises"
         options={{
           title: 'Ejercicios',
-          tabBarIcon: ({ color }) => (
-            <Dumbbell size={20} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon Icon={Dumbbell} color={String(color)} focused={focused} />
           ),
         }}
       />
@@ -122,8 +117,8 @@ export default function TabsLayout() {
         name="activity"
         options={{
           title: 'Actividad',
-          tabBarIcon: ({ color }) => (
-            <Activity size={20} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon Icon={Activity} color={String(color)} focused={focused} />
           ),
         }}
       />
@@ -134,8 +129,8 @@ export default function TabsLayout() {
           title: 'Rutinas',
           href: isAdmin ? '/(tabs)/routines' : null,
 
-          tabBarIcon: ({ color }) => (
-            <Repeat size={20} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon Icon={Repeat} color={String(color)} focused={focused} />
           ),
         }}
       />
@@ -143,8 +138,8 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: 'Perfil',
-          tabBarIcon: ({ color }) => (
-            <User size={20} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon Icon={User} color={String(color)} focused={focused} />
           ),
         }}
       />

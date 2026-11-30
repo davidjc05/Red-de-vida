@@ -71,7 +71,7 @@ export default function ExercisesScreen() {
 
   const displayed = exercises.filter(e => e.name.toLowerCase().includes(search.toLowerCase()));
 
-  if (isAdmin === null) return <View style={s.center}><ActivityIndicator size="large" color={G.primary} /></View>;
+  if (isAdmin === null) return <View style={s.center}><ActivityIndicator size="large" color={G.accent} /></View>;
 
   return (
     <SafeAreaView style={s.container}>
@@ -109,7 +109,7 @@ export default function ExercisesScreen() {
 
       {loading ? (
         <View style={s.center}>
-          <ActivityIndicator size="large" color={G.primary} />
+          <ActivityIndicator size="large" color={G.accent} />
           <Text style={s.loadingText}>Cargando ejercicios...</Text>
         </View>
       ) : displayed.length === 0 ? (
@@ -226,7 +226,7 @@ const s = StyleSheet.create({
   headerEyebrow: {
     fontSize: 11,
     letterSpacing: 1.5,
-    color: G.primary,
+    color: G.accent,
     fontFamily: FBB,
     marginBottom: 2,
   },
@@ -256,7 +256,7 @@ const s = StyleSheet.create({
 
   addBtnText: {
     fontSize: 16,
-    color: G.white,
+    color: G.ink,
     letterSpacing: 0.5,
     fontFamily: FC,
   },
@@ -312,7 +312,7 @@ const s = StyleSheet.create({
   },
 
   chipTextActive: {
-    color: G.white,
+    color: G.ink,
   },
 
   list: {

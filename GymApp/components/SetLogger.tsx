@@ -8,8 +8,8 @@ import { Colors } from '../constants/colors';
 // Registro por series de UN ejercicio de un entreno: una fila por serie con su peso (kg) y
 // sus repeticiones. "Guardar series" envía todas de una vez; las filas vacías se ignoran.
 
-const FBB = 'Barlow-Bold';
-const FB = 'Barlow-Regular';
+const FBB = 'PlusJakartaSans-Bold';
+const FB = 'PlusJakartaSans-Regular';
 const MAX_SETS = 20; // igual que en el servidor
 
 type Row = { kg: string; reps: string };
@@ -149,12 +149,12 @@ export default function SetLogger({ assignmentId, exerciseId, name, plannedSets,
         disabled={rows.length >= MAX_SETS}
         accessibilityRole="button"
       >
-        <Plus size={16} color={Colors.primary} />
+        <Plus size={16} color={Colors.accent} />
         <Text style={s.addText}>Añadir serie</Text>
       </TouchableOpacity>
 
       <View style={s.footer}>
-        <Text style={[s.status, { color: dirty ? '#B45309' : saved ? Colors.primary : C.sub }]}>
+        <Text style={[s.status, { color: dirty ? '#B45309' : saved ? Colors.success : C.sub }]}>
           {dirty ? 'Sin guardar' : saved ? '✓ Guardado' : ''}
         </Text>
         <TouchableOpacity
@@ -164,7 +164,7 @@ export default function SetLogger({ assignmentId, exerciseId, name, plannedSets,
           accessibilityRole="button"
           accessibilityLabel={`Guardar las series de ${name}`}
         >
-          {saving ? <ActivityIndicator color="#fff" /> : <Text style={s.saveText}>Guardar series</Text>}
+          {saving ? <ActivityIndicator color={Colors.ink} /> : <Text style={s.saveText}>Guardar series</Text>}
         </TouchableOpacity>
       </View>
     </View>
@@ -189,12 +189,12 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     borderWidth: 1, borderStyle: 'dashed', borderRadius: 12, minHeight: 42,
   },
-  addText: { color: Colors.primary, fontFamily: FBB, fontSize: 14 },
+  addText: { color: Colors.accent, fontFamily: FBB, fontSize: 14 },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   status: { fontSize: 13, fontFamily: FBB, flexShrink: 1 },
   saveBtn: {
     backgroundColor: Colors.primary, borderRadius: 12, minHeight: 44, minWidth: 140,
     paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center',
   },
-  saveText: { color: '#fff', fontFamily: FBB, fontSize: 15 },
+  saveText: { color: Colors.ink, fontFamily: FBB, fontSize: 15 },
 });

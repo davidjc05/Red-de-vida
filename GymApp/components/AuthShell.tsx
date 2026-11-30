@@ -1,10 +1,12 @@
 import React from 'react';
+import { Colors, Fonts, CardShadow } from '../constants/colors';
 import {
   View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView,
   Platform, ScrollView, StyleSheet, ImageBackground, TextInputProps,
 } from 'react-native';
 
-const GREEN = '#3B6D11';
+// Estilo Limón: textos oscuros y botón amarillo (se mantiene la foto de fondo)
+const GREEN = Colors.ink;
 
 // Marco común de las pantallas de verificación y recuperación (mismo fondo que el login)
 export function AuthShell({ title, subtitle, children }: {
@@ -38,7 +40,7 @@ export function AuthInput(props: TextInputProps & { label: string }) {
       <TextInput
         {...rest}
         style={[s.input, style]}
-        placeholderTextColor="rgba(59,109,17,0.45)"
+        placeholderTextColor="rgba(31,27,14,0.38)"
       />
     </View>
   );
@@ -55,7 +57,7 @@ export function AuthButton({ text, onPress, loading, secondary }: {
       activeOpacity={0.85}
     >
       {loading
-        ? <ActivityIndicator color={secondary ? GREEN : '#fff'} />
+        ? <ActivityIndicator color={Colors.ink} />
         : <Text style={[s.btnText, secondary && { color: GREEN }]}>{text}</Text>}
     </TouchableOpacity>
   );
@@ -63,19 +65,19 @@ export function AuthButton({ text, onPress, loading, secondary }: {
 
 const s = StyleSheet.create({
   bg: { flex: 1 },
-  overlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255,255,255,0.15)' },
+  overlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255,247,209,0.30)' },
   scroll: { flexGrow: 1, justifyContent: 'center', padding: 24 },
   card: {
-    backgroundColor: 'rgba(234,243,222,0.95)', borderRadius: 24, padding: 22,
+    backgroundColor: 'rgba(255,255,255,0.95)', borderRadius: 26, padding: 22, ...CardShadow,
   },
-  title: { fontSize: 24, fontWeight: '800', color: GREEN, marginBottom: 6 },
+  title: { fontSize: 24, fontFamily: Fonts.extrabold, color: GREEN, marginBottom: 6 },
   subtitle: { fontSize: 14, color: GREEN, opacity: 0.8, marginBottom: 18, lineHeight: 20 },
-  label: { fontSize: 13, fontWeight: '700', color: GREEN, marginBottom: 6 },
+  label: { fontSize: 13, fontFamily: Fonts.bold, color: GREEN, marginBottom: 6 },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 14, paddingHorizontal: 14,
-    paddingVertical: 13, fontSize: 16, color: GREEN, fontWeight: '500',
+    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border, borderRadius: 14, paddingHorizontal: 14,
+    paddingVertical: 13, fontSize: 16, color: GREEN, fontFamily: Fonts.semibold,
   },
-  btn: { backgroundColor: GREEN, borderRadius: 30, paddingVertical: 15, alignItems: 'center', marginTop: 6 },
-  btnSecondary: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: GREEN },
-  btnText: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  btn: { backgroundColor: Colors.primary, borderRadius: 30, paddingVertical: 15, alignItems: 'center', marginTop: 6, borderBottomWidth: 4, borderBottomColor: Colors.primaryDark },
+  btnSecondary: { backgroundColor: 'transparent', borderWidth: 1.5, borderBottomWidth: 1.5, borderColor: GREEN },
+  btnText: { color: Colors.ink, fontSize: 16, fontFamily: Fonts.extrabold,},
 });

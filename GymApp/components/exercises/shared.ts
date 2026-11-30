@@ -3,21 +3,23 @@ import { StyleSheet } from 'react-native';
 // Colores, textos y tipos que comparten las piezas de la pantalla de ejercicios.
 
 export const G = {
-  primary:     '#3B6D11',
-  primaryDark: '#27500A',
-  primaryLt:   '#EAF3DE',
+  primary:     '#FFC400',   // amarillo (estilo Limón): botones
+  primaryDark: '#FFE15C',   // amarillo medio: filtro activo
+  primaryLt:   '#FFF1B0',
+  ink:         '#1F1B0E',   // texto encima del amarillo
+  accent:      '#8A6100',   // texto destacado sobre blanco
   white:       '#FFFFFF',
-  bgPage:      '#F2F5EE',
-  border:      '#D3D1C7',
-  textMain:    '#1A1A1A',
-  textSub:     '#5F5E5A',
+  bgPage:      '#FFF7D1',
+  border:      '#F1E4B0',
+  textMain:    '#1F1B0E',
+  textSub:     '#6A6142',
   textHint:    '#888780',
   danger:      '#E24B4A',
 };
 
-export const FC  = 'BarlowCondensed-ExtraBold';
-export const FB  = 'Barlow-Regular';
-export const FBB = 'Barlow-Bold';
+export const FC  = 'PlusJakartaSans-ExtraBold';
+export const FB  = 'PlusJakartaSans-Regular';
+export const FBB = 'PlusJakartaSans-Bold';
 
 export type Exercise = {
   id: number;
@@ -39,7 +41,7 @@ export const GROUP_COLORS: Record<string, { bg: string; text: string; accent: st
   Tríceps: { bg: '#F0FDF4', text: '#14532D', accent: '#22C55E' },
   Abdomen: { bg: '#FFF7ED', text: '#9A3412', accent: '#F97316' },
   Calentamiento: { bg: '#FEF9C3', text: '#854D0E', accent: '#EAB308' },
-  default: { bg: '#F1F5F9', text: '#475569', accent: '#94A3B8' },
+  default: { bg: '#F1F5F9', text: '#475569', accent: '#A89D73' },
 };
 
 export const EMPTY_FORM = {

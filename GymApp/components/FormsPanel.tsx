@@ -8,9 +8,9 @@ import {
 } from '../services/api';
 import { notify, confirmAction } from '../services/ui';
 
-const FB = 'Barlow-Regular';
-const FBB = 'Barlow-Bold';
-const FC = 'BarlowCondensed-ExtraBold';
+const FB = 'PlusJakartaSans-Regular';
+const FBB = 'PlusJakartaSans-Bold';
+const FC = 'PlusJakartaSans-ExtraBold';
 
 export type Pal = { bg: string; surface: string; text: string; textSub: string; border: string };
 
@@ -67,11 +67,11 @@ export function TrainerForms({ C }: { C: Pal }) {
       <View style={st.header}>
         <Text style={[st.title, { color: C.text }]}>Formularios</Text>
         <TouchableOpacity onPress={() => setAdding(true)} accessibilityLabel="Añadir formulario">
-          <Text style={{ color: Colors.primary, fontFamily: FBB, fontSize: 14 }}>+ Añadir</Text>
+          <Text style={{ color: Colors.accent, fontFamily: FBB, fontSize: 14 }}>+ Añadir</Text>
         </TouchableOpacity>
       </View>
 
-      {loading ? <ActivityIndicator color={Colors.primary} /> : forms.length === 0 ? (
+      {loading ? <ActivityIndicator color={Colors.accent} /> : forms.length === 0 ? (
         <View style={[st.empty, { borderColor: C.border }]}>
           <Text style={[st.emptyTitle, { color: C.text }]}>Aún no hay formularios</Text>
           <Text style={[st.emptySub, { color: C.textSub }]}>
@@ -118,7 +118,7 @@ export function TrainerForms({ C }: { C: Pal }) {
                 <Text style={{ color: C.textSub, fontFamily: FBB, fontSize: 15 }}>Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[st.btnOk, { backgroundColor: Colors.primary, opacity: saving ? 0.6 : 1 }]} onPress={save} disabled={saving}>
-                {saving ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontFamily: FBB, fontSize: 15 }}>Guardar</Text>}
+                {saving ? <ActivityIndicator color={Colors.ink} /> : <Text style={{ color: Colors.ink, fontFamily: FBB, fontSize: 15 }}>Guardar</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -168,7 +168,7 @@ export function SendFormModal({ C, client, onClose }: { C: Pal; client: any | nu
         <View style={[st.modalCard, { backgroundColor: C.surface, borderColor: C.border, maxHeight: '85%' }]}>
           <Text style={[st.modalTitle, { color: C.text }]} numberOfLines={2}>Enviar formulario a {client?.name}</Text>
           <ScrollView contentContainerStyle={{ gap: 12 }}>
-            {loading ? <ActivityIndicator color={Colors.primary} /> : forms.length === 0 ? (
+            {loading ? <ActivityIndicator color={Colors.accent} /> : forms.length === 0 ? (
               <Text style={{ color: C.textSub, fontFamily: FB }}>
                 Todavía no has añadido formularios. Hazlo en tu Perfil, en el apartado "Formularios".
               </Text>
@@ -180,7 +180,7 @@ export function SendFormModal({ C, client, onClose }: { C: Pal; client: any | nu
                   onPress={() => send(f)} disabled={sendingId !== null}
                   accessibilityLabel={`Enviar ${f.title}`}
                 >
-                  {sendingId === f.id ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontFamily: FBB, fontSize: 14 }}>Enviar</Text>}
+                  {sendingId === f.id ? <ActivityIndicator color={Colors.ink} /> : <Text style={{ color: Colors.ink, fontFamily: FBB, fontSize: 14 }}>Enviar</Text>}
                 </TouchableOpacity>
               </View>
             ))}
@@ -231,7 +231,7 @@ export function MyForms({ C }: { C: Pal }) {
               onPress={() => openLink(f.url)}
               accessibilityLabel={`Abrir ${f.title}`}
             >
-              <Text style={{ color: '#fff', fontFamily: FBB, fontSize: 14 }}>Rellenar</Text>
+              <Text style={{ color: Colors.ink, fontFamily: FBB, fontSize: 14 }}>Rellenar</Text>
             </TouchableOpacity>
           </View>
         ))}

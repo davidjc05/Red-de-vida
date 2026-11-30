@@ -25,9 +25,9 @@ import { parseBirth, formatBirth, ageFrom, maskBirth } from '../../services/date
 const { width } = Dimensions.get('window');
 
 // Mismas fuentes que la pantalla de calendario
-const FC  = 'BarlowCondensed-ExtraBold';
-const FB  = 'Barlow-Regular';
-const FBB = 'Barlow-Bold';
+const FC  = 'PlusJakartaSans-ExtraBold';
+const FB  = 'PlusJakartaSans-Regular';
+const FBB = 'PlusJakartaSans-Bold';
 
 // ─── Paleta ───────────────────────────────────────────────────────────────────
 const P = {
@@ -37,7 +37,7 @@ const P = {
   slate:    '#0F172A',
   slateCard:'#1E293B',
   border:   '#334155',
-  textDim:  '#94A3B8',
+  textDim:  '#A89D73',
   red:      '#C4242A',
   yellow:   '#F59E0B',
   blue:     '#3B82F6',
@@ -48,11 +48,11 @@ const EXERCISE_COLORS = [P.green, P.blue, P.yellow, P.purple, '#EC4899', '#14B8A
 
 // Paleta compartida con el calendario (misma ground, superficie y bordes)
 const makePalette = (isDark: boolean) => ({
-  bg:      isDark ? '#111111' : '#F2F5EE',
-  surface: isDark ? '#1A1A1A' : '#FFFFFF',
-  text:    isDark ? '#F2F2F0' : '#1A1A1A',
-  textSub: isDark ? '#A1A1A0' : '#5F5E5A',
-  border:  isDark ? '#2A2A2A' : '#E3E6DD',
+  bg:      isDark ? '#111111' : '#FFF7D1',
+  surface: isDark ? '#1F1B0E' : '#FFFFFF',
+  text:    isDark ? '#F2F2F0' : '#1F1B0E',
+  textSub: isDark ? '#A1A1A0' : '#6A6142',
+  border:  isDark ? '#2A2A2A' : '#F1E4B0',
 });
 
 // "1.2t" -> { num: '1.2', unit: 't' } para pintar la unidad más pequeña y en gris
@@ -512,7 +512,7 @@ export default function ProfileScreen() {
     return (
       <SafeAreaView style={[s.container, { backgroundColor: C.bg }]} edges={['top']}>
         <View style={s.center}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={Colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -557,8 +557,8 @@ export default function ProfileScreen() {
                 disabled={pwSaving}
               >
                 {pwSaving
-                  ? <ActivityIndicator color="#fff" />
-                  : <Text style={{ color: '#fff', fontFamily: FBB, fontSize: 15 }}>Cambiar</Text>}
+                  ? <ActivityIndicator color={Colors.ink} />
+                  : <Text style={{ color: Colors.ink, fontFamily: FBB, fontSize: 15 }}>Cambiar</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -614,8 +614,8 @@ export default function ProfileScreen() {
                 disabled={saving}
               >
                 {saving
-                  ? <ActivityIndicator color="#fff" />
-                  : <Text style={{ color: '#fff', fontFamily: FBB, fontSize: 15 }}>Guardar</Text>}
+                  ? <ActivityIndicator color={Colors.ink} />
+                  : <Text style={{ color: Colors.ink, fontFamily: FBB, fontSize: 15 }}>Guardar</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -657,7 +657,7 @@ export default function ProfileScreen() {
                       onPress={() => changeStatus(selectedClient, 'active')}
                       disabled={statusBusy}
                     >
-                      <Text style={{ color: '#fff', fontFamily: FBB, fontSize: 15 }}>Aprobar alta</Text>
+                      <Text style={{ color: Colors.ink, fontFamily: FBB, fontSize: 15 }}>Aprobar alta</Text>
                     </TouchableOpacity>
                   )}
                   {selectedClient.status === 'active' && (
@@ -675,7 +675,7 @@ export default function ProfileScreen() {
                       onPress={() => changeStatus(selectedClient, 'active')}
                       disabled={statusBusy}
                     >
-                      <Text style={{ color: '#fff', fontFamily: FBB, fontSize: 15 }}>Reactivar suscripción</Text>
+                      <Text style={{ color: Colors.ink, fontFamily: FBB, fontSize: 15 }}>Reactivar suscripción</Text>
                     </TouchableOpacity>
                   )}
                   {selectedClient.status === 'active' && (
@@ -683,7 +683,7 @@ export default function ProfileScreen() {
                       style={[s.modalBtnOk, { backgroundColor: Colors.primary }]}
                       onPress={() => { setFormClient(selectedClient); setSelectedClient(null); }}
                     >
-                      <Text style={{ color: '#fff', fontFamily: FBB, fontSize: 15 }}>Enviar formulario</Text>
+                      <Text style={{ color: Colors.ink, fontFamily: FBB, fontSize: 15 }}>Enviar formulario</Text>
                     </TouchableOpacity>
                   )}
                   <TouchableOpacity style={[s.modalBtnCancel, { borderColor: C.border }]} onPress={() => setSelectedClient(null)}>
@@ -719,9 +719,9 @@ export default function ProfileScreen() {
             ) : (
               <View style={[
                 s.avatarPlaceholder,
-                { backgroundColor: isDark ? Colors.primary + '33' : Colors.primaryLight },
+                { backgroundColor: isDark ? Colors.primary + '33' : Colors.primaryMid },
               ]}>
-                <Text style={[s.avatarInitials, { color: isDark ? C.text : Colors.primary }]}>{initials}</Text>
+                <Text style={[s.avatarInitials, { color: isDark ? C.text : Colors.ink }]}>{initials}</Text>
               </View>
             )}
             <View style={[s.avatarEditBadge, { backgroundColor: C.surface, borderColor: C.border }]}>
@@ -741,7 +741,7 @@ export default function ProfileScreen() {
             <Text style={[s.heroEmail, { color: C.textSub }]} numberOfLines={1}>{user?.email ?? ''}</Text>
             <View style={[
               s.roleBadge,
-              { backgroundColor: isAdmin ? '#FEF3C7' : isDark ? '#2A2A2A' : '#E3E6DD' },
+              { backgroundColor: isAdmin ? '#FEF3C7' : isDark ? '#2A2A2A' : '#F1E4B0' },
             ]}>
               <Text style={[
                 s.roleText,
@@ -760,7 +760,7 @@ export default function ProfileScreen() {
           <View style={s.sectionHeader}>
             <Text style={[s.sectionTitle, { color: C.text }]}>Mis datos</Text>
             <TouchableOpacity onPress={openEdit} accessibilityLabel="Editar mis datos">
-              <Text style={{ color: Colors.primary, fontFamily: FBB, fontSize: 14 }}>Editar</Text>
+              <Text style={{ color: Colors.accent, fontFamily: FBB, fontSize: 14 }}>Editar</Text>
             </TouchableOpacity>
           </View>
           <View style={[s.settingsCard, { backgroundColor: C.surface, borderColor: C.border }]}>
@@ -793,7 +793,7 @@ export default function ProfileScreen() {
             </View>
 
             <View style={[s.statsRow, { backgroundColor: C.surface, borderColor: C.border }]}>
-              <StatCard icon="" value={String(clients.length)} label="Total de clientes" color={Colors.primary} isDark={isDark} />
+              <StatCard icon="" value={String(clients.length)} label="Total de clientes" color={Colors.accent} isDark={isDark} />
             </View>
 
             {sortedClients.length === 0 ? (
@@ -845,11 +845,11 @@ export default function ProfileScreen() {
         <View style={[s.section, { paddingHorizontal: 16, marginTop: 20 }]}>
           <Text style={[s.sectionTitle, { color: C.text }]}>Resumen</Text>
           <View style={[s.statsRow, { backgroundColor: C.surface, borderColor: C.border }]}>
-            <StatCard icon="" value={String(totalSessions)} label="Sesiones" color={Colors.primary} isDark={isDark} />
+            <StatCard icon="" value={String(totalSessions)} label="Sesiones" color={Colors.accent} isDark={isDark} />
             <View style={[s.statsDivider, { backgroundColor: C.border }]} />
-            <StatCard icon="" value={`${(totalKg / 1000).toFixed(1)}t`} label="Volumen total" color={Colors.primary} isDark={isDark} />
+            <StatCard icon="" value={`${(totalKg / 1000).toFixed(1)}t`} label="Volumen total" color={Colors.accent} isDark={isDark} />
             <View style={[s.statsDivider, { backgroundColor: C.border }]} />
-            <StatCard icon="" value={`${maxKgEver}kg`} label="Mejor marca" color={Colors.primary} isDark={isDark} />
+            <StatCard icon="" value={`${maxKgEver}kg`} label="Mejor marca" color={Colors.accent} isDark={isDark} />
           </View>
         </View>
         )}
@@ -930,7 +930,7 @@ export default function ProfileScreen() {
 
                   <ProgressChart
                     data={currentExercise.data}
-                    color={Colors.primary}
+                    color={Colors.accent}
                     isDark={isDark}
                   />
                 </View>

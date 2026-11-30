@@ -13,15 +13,15 @@ import { getMyAssignments, getClientAssignments, getRole, confirmWorkout, getMyW
 import { Colors } from '../../constants/colors';
 import { notify } from '../../services/ui';
 
-const FC  = 'BarlowCondensed-ExtraBold';
-const FB  = 'Barlow-Regular';
-const FBB = 'Barlow-Bold';
+const FC  = 'PlusJakartaSans-ExtraBold';
+const FB  = 'PlusJakartaSans-Regular';
+const FBB = 'PlusJakartaSans-Bold';
 
 const DAY_NAMES_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const DAY_NAMES_FULL  = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const MONTH_NAMES     = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-const BLOCK_COLORS = ['#3B6D11', '#6366F1', '#F59E0B', '#EC4899', '#0EA5E9', '#22C55E'];
+const BLOCK_COLORS = ['#8A6100', '#6366F1', '#C2410C', '#DB2777', '#0284C7', '#15803D'];
 
 const toDateString = (d: Date) => {
   const y = d.getFullYear();
@@ -100,11 +100,11 @@ export default function CalendarScreen() {
   const loadedOnce = useRef(false);
 
   const C = {
-    bg:      isDark ? '#111111' : '#F2F5EE',
-    surface: isDark ? '#1A1A1A' : '#FFFFFF',
-    text:    isDark ? '#F2F2F0' : '#1A1A1A',
-    sub:     isDark ? '#A1A1A0' : '#5F5E5A',
-    border:  isDark ? '#2A2A2A' : '#E3E6DD',
+    bg:      isDark ? '#111111' : '#FFF7D1',
+    surface: isDark ? '#1F1B0E' : '#FFFFFF',
+    text:    isDark ? '#F2F2F0' : '#1F1B0E',
+    sub:     isDark ? '#A1A1A0' : '#6A6142',
+    border:  isDark ? '#2A2A2A' : '#F1E4B0',
   };
 
   useEffect(() => {
@@ -226,9 +226,9 @@ export default function CalendarScreen() {
                           color: !isCurrentMonth
                             ? C.sub + '88'
                             : isSelected
-                              ? '#fff'
+                              ? Colors.ink
                               : isToday
-                                ? Colors.primary
+                                ? Colors.accent
                                 : C.text,
                         },
                         (isToday || isSelected) && { fontFamily: FBB },
@@ -247,7 +247,7 @@ export default function CalendarScreen() {
                             ? { backgroundColor: Colors.primary }
                             : ev.status === 'declined'
                               ? { backgroundColor: C.border }
-                              : { borderStyle: 'dashed', borderColor: Colors.primary },
+                              : { borderStyle: 'dashed', borderColor: Colors.primaryDark },
                         ]}
                         onPress={() => { setSelectedDate(day); setSelectedEvent(ev); }}
                         activeOpacity={0.8}
@@ -258,10 +258,10 @@ export default function CalendarScreen() {
                             s.eventChipText,
                             {
                               color: ev.status === 'confirmed'
-                                ? '#fff'
+                                ? Colors.ink
                                 : ev.status === 'declined'
                                   ? C.sub
-                                  : Colors.primary,
+                                  : Colors.accent,
                             },
                           ]}
                           numberOfLines={1}
@@ -312,7 +312,7 @@ export default function CalendarScreen() {
                   {selectedEvent.workout?.name ?? 'Entrenamiento'}
                 </Text>
                 {isAdmin ? (
-                  <Text style={[s.modalHeroTime, { color: Colors.primary, fontFamily: FBB }]}>
+                  <Text style={[s.modalHeroTime, { color: Colors.accent, fontFamily: FBB }]}>
                     Cliente: {selectedEvent.client?.full_name ?? '—'}
                   </Text>
                 ) : (
@@ -338,13 +338,13 @@ export default function CalendarScreen() {
               {/* Badge estado */}
               <View style={[
                 s.statusBadge,
-                selectedEvent.status === 'confirmed' && { backgroundColor: Colors.primaryLight },
+                selectedEvent.status === 'confirmed' && { backgroundColor: Colors.successLight },
                 selectedEvent.status === 'declined'  && { backgroundColor: '#FEE2E2' },
                 selectedEvent.status === 'pending'   && { backgroundColor: '#FEF3C7' },
               ]}>
                 <Text style={[
                   s.statusBadgeText,
-                  selectedEvent.status === 'confirmed' && { color: Colors.primary },
+                  selectedEvent.status === 'confirmed' && { color: Colors.success },
                   selectedEvent.status === 'declined'  && { color: '#991B1B' },
                   selectedEvent.status === 'pending'   && { color: '#92400E' },
                 ]}>
@@ -383,7 +383,7 @@ export default function CalendarScreen() {
                       <View style={s.exInfo}>
                         <Text style={[s.exName, { color: C.text }]}>{ex.name}</Text>
                         <View style={[s.exBadge, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : Colors.primaryLight }]}>
-                          <Text style={[s.exBadgeText, { color: Colors.primary }]}>{ex.muscle_group}</Text>
+                          <Text style={[s.exBadgeText, { color: Colors.accent }]}>{ex.muscle_group}</Text>
                         </View>
                       </View>
                       <View style={s.exStats}>
@@ -649,7 +649,7 @@ export default function CalendarScreen() {
 
       {loading ? (
         <View style={s.loadingBox}>
-          <ActivityIndicator color={Colors.primary} size="large" />
+          <ActivityIndicator color={Colors.accent} size="large" />
           <Text style={[s.loadingText, { color: C.sub }]}>Cargando agenda…</Text>
         </View>
       ) : (
@@ -677,7 +677,7 @@ export default function CalendarScreen() {
                     borderRadius: 12, padding: 12, marginBottom: 8,
                   }}
                 >
-                  <Text style={{ fontSize: 15, fontFamily: FBB, color: Colors.primary }}>
+                  <Text style={{ fontSize: 15, fontFamily: FBB, color: Colors.accent }}>
                     {ev.client?.full_name ?? 'Cliente'}
                   </Text>
                   <Text style={{ fontSize: 13, fontFamily: FB, color: C.sub, marginTop: 2 }}>
@@ -741,7 +741,7 @@ const s = StyleSheet.create({
   todayBtnText: {
     fontSize: 15,
     fontFamily: FBB,
-    color: Colors.primary,
+    color: Colors.accent,
   },
   navCenter: {
     flexDirection: 'row',
@@ -751,7 +751,7 @@ const s = StyleSheet.create({
     paddingBottom: 10,
   },
   navTitle: {
-    fontSize: 26,
+    fontSize: 21,
     fontFamily: FC,
     color: Colors.primaryLight,
     minWidth: 160,
@@ -809,7 +809,7 @@ const s = StyleSheet.create({
   },
   modalHandle: {
     width: 36, height: 4, borderRadius: 2,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: '#E6D9A3',
     alignSelf: 'center',
     marginBottom: 16,
   },
@@ -892,7 +892,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primary,
     paddingVertical: 15, borderRadius: 12, alignItems: 'center',
   },
-  btnConfirmText: { color: '#fff', fontFamily: FBB, fontSize: 16 },
+  btnConfirmText: { color: Colors.ink, fontFamily: FBB, fontSize: 16 },
   btnDecline: {
     borderWidth: 1, borderColor: '#FCA5A5',
     backgroundColor: 'transparent',
@@ -903,7 +903,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.primaryLight,
     paddingVertical: 14, borderRadius: 12, alignItems: 'center',
   },
-  statusBannerText: { color: Colors.primary, fontFamily: FBB, fontSize: 15 },
+  statusBannerText: { color: Colors.accent, fontFamily: FBB, fontSize: 15 },
 
   modalCloseFullBtn: {
     marginTop: 14, paddingVertical: 14,
@@ -914,7 +914,7 @@ const s = StyleSheet.create({
   // ── Active Workout Panel ──
   activeWorkoutBox: {
     borderWidth: 1,
-    borderColor: '#E3E6DD',
+    borderColor: '#F1E4B0',
     backgroundColor: '#FFFFFF',
 
     padding: 16,
@@ -938,7 +938,7 @@ const s = StyleSheet.create({
   },
   activeWorkoutEyebrow: {
     fontSize: 11, fontFamily: FBB,
-    color: Colors.primary, letterSpacing: 1.5,
+    color: Colors.accent, letterSpacing: 1.5,
   },
   activeWorkoutTitle: {
     fontSize: 26, lineHeight: 28, fontFamily: FC, marginTop: 2,
@@ -949,7 +949,7 @@ const s = StyleSheet.create({
     borderRadius: 99,
   },
   activeBadgeText: {
-    color: Colors.primary, fontSize: 12, fontFamily: FBB,
+    color: Colors.accent, fontSize: 12, fontFamily: FBB,
   },
 
   logCard: {
@@ -962,7 +962,7 @@ const s = StyleSheet.create({
   logInputWrap: { flex: 1 },
   logInputLabel: {
     fontSize: 12, fontFamily: FBB,
-    color: Colors.primary,
+    color: Colors.accent,
     marginBottom: 4,
   },
   logInput: {
@@ -984,7 +984,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'flex-end',
   },
-  saveLogBtnText: { color: '#fff', fontFamily: FBB, fontSize: 18 },
+  saveLogBtnText: { color: Colors.ink, fontFamily: FBB, fontSize: 18 },
 
   cancelWorkoutBtn: {
     marginTop: 10,
@@ -998,9 +998,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 32,
-    backgroundColor: '#F2F5EE',
+    backgroundColor: '#FFF7D1',
     borderTopWidth: 1,
-    borderTopColor: '#E3E6DD',
+    borderTopColor: '#F1E4B0',
   },
 
 });
