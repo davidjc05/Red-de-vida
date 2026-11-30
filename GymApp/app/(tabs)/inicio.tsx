@@ -7,12 +7,37 @@ import {
 import { useColorScheme } from '../../hooks/use-color-scheme';
 import { Pedometer } from 'expo-sensors';
 import Svg, { Circle, Line, Text as SvgText } from 'react-native-svg';
-import { Colors, Fonts, CardShadow } from '../../constants/colors';
-import { Flame, MapPin, Timer, Footprints, Dumbbell, ChevronRight, CalendarDays, BarChart3, Activity } from 'lucide-react-native';
+import { Colors, Fonts, CardShadow, ButtonShadow } from '../../constants/colors';
+import { useRouter } from 'expo-router';
+import { Flame, MapPin, Timer, Footprints, Dumbbell, ChevronRight, CalendarDays, BarChart3, Activity, Play } from 'lucide-react-native';
 import { getMe, getMyAssignments } from '../../services/api';
 
 const { width } = Dimensions.get('window');
 const STEP_GOAL = 10000;
+
+// ─── Anillo de progreso (como en la referencia) ───────────────────────────────
+function ProgressRing({ pct, size = 108 }: { pct: number; size?: number }) {
+  const stroke = 11;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(pct, 100));
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke="#EEF0E8" strokeWidth={stroke} fill="none" />
+        <Circle
+          cx={size / 2} cy={size / 2} r={r}
+          stroke={Colors.primary} strokeWidth={stroke} fill="none" strokeLinecap="round"
+          strokeDasharray={`${(c * p) / 100} ${c}`}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      </Svg>
+      <Text style={{ fontSize: 26, fontFamily: Fonts.extrabold, color: Colors.ink }}>
+        {Math.round(p)}<Text style={{ fontSize: 15, fontFamily: Fonts.bold }}>%</Text>
+      </Text>
+    </View>
+  );
+}
 
 // ─── Gráfica de barras semanal ────────────────────────────────────────────────
 function WeekBarChart({ data, color }: { data: number[]; color: string }) {
@@ -41,7 +66,7 @@ function WeekBarChart({ data, color }: { data: number[]; color: string }) {
             />
             <SvgText
               x={x + barW / 2} y={H + 16}
-              fontSize="10" fill={isToday ? Colors.ink : '#A89D73'}
+              fontSize="10" fill={isToday ? Colors.ink : '#A3A69B'}
               textAnchor="middle" fontWeight={isToday ? '700' : '400'}
             >
               {days[i]}
@@ -76,8 +101,7 @@ const mc = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    ...CardShadow,
     padding: 10,
     alignItems: 'flex-start',
     gap: 2,
@@ -90,13 +114,14 @@ const mc = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  value: { fontSize: 20, fontFamily: Fonts.extrabold, color: '#1F1B0E' },
+  value: { fontSize: 20, fontFamily: Fonts.extrabold, color: '#1B1D17' },
   unit:  { fontSize: 11, fontFamily: Fonts.bold, marginTop: -2 },
-  label: { fontSize: 10, color: '#6A6142', marginTop: 1 },
+  label: { fontSize: 10, color: '#6B6E66', marginTop: 1 },
 });
 
 // ─── Pantalla principal ───────────────────────────────────────────────────────
 export default function HomeScreen() {
+  const router = useRouter();
   const isDark = useColorScheme() === 'dark';
 
   const [isPedometerAvailable, setIsPedometerAvailable] = useState(false);
@@ -175,6 +200,14 @@ export default function HomeScreen() {
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .slice(0, 3);
 
+  // Entrenos de esta semana (lunes a domingo): confirmados / asignados
+  const monday = new Date(); monday.setHours(0, 0, 0, 0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const nextMonday = new Date(monday); nextMonday.setDate(monday.getDate() + 7);
+  const weekAssignments = assignments.filter(a => { const d = new Date(a.date); return d >= monday && d < nextMonday; });
+  const weekTotal = weekAssignments.length;
+  const weekDone = weekAssignments.filter(a => a.status === 'confirmed').length;
+  const weekPct = weekTotal ? (weekDone / weekTotal) * 100 : 0;
+
   const totalWeekSteps = weeklySteps.reduce((a, b) => a + b, 0);
   const avgWeekSteps   = Math.round(totalWeekSteps / 7);
 
@@ -250,28 +283,46 @@ export default function HomeScreen() {
 
         <View style={s.body}>
 
-          {/* ── Rutina de hoy ── */}
-          {todayAssignments.length > 0 && (
-            <View style={s.section}>
-              <Text style={s.sectionTitle}>Rutina de hoy</Text>
-              {todayAssignments.map((a, i) => (
-                <View key={i} style={s.routineToday}>
-                  <View style={s.routineTodayLeft}>
-                    <View style={s.routineTodayIcon}>
-                      <Dumbbell size={20} color={Colors.ink} />
-                    </View>
-                    <View>
-                      <Text style={s.routineTodayName}>{a.routine?.name ?? 'Rutina asignada'}</Text>
-                      {a.note && <Text style={s.routineTodayNote}>{a.note}</Text>}
-                    </View>
-                  </View>
-                  <View style={s.routineTodayBadge}>
-                    <Text style={s.routineTodayBadgeText}>HOY</Text>
-                  </View>
-                </View>
-              ))}
+          {/* ── Tu semana: anillo de progreso + botón para empezar ── */}
+          <View style={s.weekCard}>
+            <View style={s.sectionHeader}>
+              <BarChart3 size={16} color={Colors.accent} />
+              <Text style={s.sectionTitle}>Tu semana</Text>
             </View>
-          )}
+            <View style={s.weekRow}>
+              <ProgressRing pct={weekPct} />
+              <View style={s.weekDivider} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.weekBig}>
+                  {weekDone}<Text style={s.weekBigSub}> / {weekTotal}</Text>
+                </Text>
+                <Text style={s.weekLbl}>
+                  {weekTotal === 0 ? 'Sin entrenos esta semana' : 'entrenamientos confirmados'}
+                </Text>
+              </View>
+            </View>
+            {todayAssignments.length > 0 && (
+              <TouchableOpacity style={s.startBtn} activeOpacity={0.85} onPress={() => router.push('/(tabs)/calendar')}>
+                <Play size={18} color={Colors.ink} fill={Colors.ink} />
+                <Text style={s.startBtnText}>Empezar entrenamiento</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {/* ── Entrenamiento de hoy ── */}
+          {todayAssignments.map((a, i) => (
+            <TouchableOpacity key={i} style={s.routineToday} activeOpacity={0.8} onPress={() => router.push('/(tabs)/calendar')}>
+              <View style={s.routineTodayIcon}>
+                <Dumbbell size={22} color={Colors.ink} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.routineTodayEyebrow}>Entrenamiento de hoy</Text>
+                <Text style={s.routineTodayName}>{a.routine?.name ?? 'Rutina asignada'}</Text>
+                {a.note && <Text style={s.routineTodayNote}>{a.note}</Text>}
+              </View>
+              <ChevronRight size={20} color={Colors.ink} />
+            </TouchableOpacity>
+          ))}
 
           {/* ── Actividad de hoy — 4 métricas en fila ── */}
           <View style={s.section}>
@@ -337,7 +388,7 @@ export default function HomeScreen() {
                       </Text>
                     </View>
                     <View style={s.assignArrowBox}>
-                      <ChevronRight size={20} color="#A89D73" />
+                      <ChevronRight size={20} color="#A3A69B" />
                     </View>
                   </TouchableOpacity>
                 );
@@ -363,7 +414,7 @@ const s = StyleSheet.create({
   },
   heroOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(255,247,209,0.55)',
+    backgroundColor: 'rgba(248,249,244,0.35)',
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
   },
@@ -386,12 +437,12 @@ const s = StyleSheet.create({
   heroName: {
     fontSize: 30,
     fontFamily: Fonts.extrabold,
-    color: '#1F1B0E',
+    color: '#1B1D17',
     letterSpacing: -0.5,
   },
   heroDate: {
     fontSize: 13,
-    color: '#6A6142',
+    color: '#6B6E66',
     marginTop: 3,
   },
   avatarBox: {
@@ -414,8 +465,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    ...CardShadow,
   },
   pedometerIconCircle: {
     width: 60,
@@ -428,17 +478,17 @@ const s = StyleSheet.create({
   pedometerTitle: {
     fontSize: 14,
     fontFamily: Fonts.bold,
-    color: '#1F1B0E',
+    color: '#1B1D17',
     marginBottom: 4,
   },
   pedometerSub: {
     fontSize: 12,
-    color: '#6A6142',
+    color: '#6B6E66',
     lineHeight: 17,
   },
   pedometerArrow: {
     fontSize: 22,
-    color: '#E6D9A3',
+    color: '#D9DCCF',
     fontWeight: '300',
   },
 
@@ -450,19 +500,18 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    ...CardShadow,
   },
   stepsLabel: { fontSize: 11, fontFamily: Fonts.bold, color: Colors.accent, letterSpacing: 0.5, marginBottom: 4 },
-  stepsValue: { fontSize: 28, fontFamily: Fonts.extrabold, color: '#1F1B0E', marginBottom: 8 },
+  stepsValue: { fontSize: 28, fontFamily: Fonts.extrabold, color: '#1B1D17', marginBottom: 8 },
   stepsProgressBg: {
     height: 6, backgroundColor: Colors.primaryLight,
     borderRadius: 99, overflow: 'hidden', marginBottom: 6,
   },
   stepsProgressFill: {
-    height: '100%', backgroundColor: Colors.primary, borderRadius: 99,
+    height: '100%', backgroundColor: Colors.primary, borderRadius: 999,
   },
-  stepsGoal: { fontSize: 11, color: '#6A6142' },
+  stepsGoal: { fontSize: 11, color: '#6B6E66' },
 
   // Body
   body: { padding: 20, gap: 8 },
@@ -471,34 +520,55 @@ const s = StyleSheet.create({
   section: { gap: 10, marginBottom: 4 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   sectionIcon: { fontSize: 14 },
-  sectionTitle: { fontSize: 15, fontFamily: Fonts.bold, color: '#1F1B0E' },
+  sectionTitle: { fontSize: 15, fontFamily: Fonts.bold, color: '#1B1D17' },
   sectionLink: { marginLeft: 'auto' as any },
   sectionLinkText: { fontSize: 13, color: Colors.accent, fontFamily: Fonts.semibold,},
 
   // Rutina de hoy
   routineToday: {
-    backgroundColor: Colors.primary,
-    borderRadius: 22,
-    padding: 18,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    padding: 16,
     ...CardShadow,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 14,
+    marginBottom: 8,
   },
-  routineTodayLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
   routineTodayIcon: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.6)',
+    width: 52, height: 52, borderRadius: 16,
+    backgroundColor: Colors.primaryLight,
     alignItems: 'center', justifyContent: 'center',
   },
-  routineTodayName: { fontSize: 15, fontFamily: Fonts.bold, color: '#1F1B0E' },
-  routineTodayNote: { fontSize: 12, color: Colors.ink, opacity: 0.75, marginTop: 2 },
-  routineTodayBadge: {
+  routineTodayEyebrow: { fontSize: 12, fontFamily: Fonts.semibold, color: Colors.textSecondary, marginBottom: 2 },
+  routineTodayName: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.ink },
+  routineTodayNote: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.textSecondary, marginTop: 2 },
+
+  // Tu semana
+  weekCard: {
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10, paddingVertical: 4,
-    borderRadius: 99,
+    borderRadius: 24,
+    padding: 18,
+    gap: 16,
+    marginBottom: 12,
+    ...CardShadow,
   },
-  routineTodayBadgeText: { fontSize: 11, fontFamily: Fonts.extrabold, color: Colors.ink, letterSpacing: 0.5 },
+  weekRow: { flexDirection: 'row', alignItems: 'center', gap: 18 },
+  weekDivider: { width: 1, alignSelf: 'stretch', backgroundColor: Colors.border },
+  weekBig: { fontSize: 34, fontFamily: Fonts.extrabold, color: Colors.ink },
+  weekBigSub: { fontSize: 22, fontFamily: Fonts.bold, color: Colors.ink },
+  weekLbl: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.textSecondary, marginTop: 2 },
+  startBtn: {
+    backgroundColor: Colors.primary,
+    borderRadius: 999,
+    paddingVertical: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    ...ButtonShadow,
+  },
+  startBtnText: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.ink },
 
   // 4 métricas en fila
   metricsRow: {
@@ -510,21 +580,19 @@ const s = StyleSheet.create({
   chartCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    ...CardShadow,
     padding: 16,
     alignItems: 'center',
     gap: 10,
   },
   chartFooter: { flexDirection: 'row', justifyContent: 'space-between', width: '100%' },
-  chartSub: { fontSize: 12, color: '#6A6142' },
+  chartSub: { fontSize: 12, color: '#6B6E66' },
 
   // Próximas rutinas
   assignRow: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    ...CardShadow,
     padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -537,9 +605,9 @@ const s = StyleSheet.create({
   },
   assignDay:   { fontSize: 18, fontFamily: Fonts.extrabold,},
   assignMonth: { fontSize: 10, fontFamily: Fonts.bold, textTransform: 'uppercase' },
-  assignName:  { fontSize: 14, fontFamily: Fonts.bold, color: '#1F1B0E' },
-  assignMeta:  { fontSize: 12, color: '#6A6142', marginTop: 2 },
+  assignName:  { fontSize: 14, fontFamily: Fonts.bold, color: '#1B1D17' },
+  assignMeta:  { fontSize: 12, color: '#6B6E66', marginTop: 2 },
   assignArrowBox: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   assignIcon: { fontSize: 22 },
-  assignArrow: { fontSize: 20, color: '#E6D9A3', fontWeight: '300' },
+  assignArrow: { fontSize: 20, color: '#D9DCCF', fontWeight: '300' },
 });

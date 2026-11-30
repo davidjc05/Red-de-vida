@@ -6,7 +6,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Colors, Fonts, CardShadow } from '../../constants/colors';
+import { Colors, Fonts, CardShadow, ButtonShadow } from '../../constants/colors';
 import { Building2, Cake, Eye, EyeOff, Globe, Lock, Mail, Phone, User } from 'lucide-react-native';
 import { register, login, getRole, homeFor } from '../../services/api';
 import { notify } from '../../services/ui';
@@ -14,7 +14,7 @@ import { maskBirth, parseBirth } from '../../services/dates';
 
 const { width, height } = Dimensions.get('window');
 
-// Estilo Limón: textos oscuros, botón amarillo y el formulario en una tarjeta blanca sobre la foto
+// Estilo Lima: textos oscuros, botón lima y el formulario en una tarjeta blanca sobre la foto
 const GREEN = Colors.ink;
 const GREEN_LIGHT = '#FFFFFF';
 
@@ -146,7 +146,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={s.input}
                 placeholder="Tu nombre"
-                placeholderTextColor="rgba(31,27,14,0.38)"
+                placeholderTextColor="rgba(27,29,23,0.38)"
                 autoCapitalize="words"
                 value={name}
                 onChangeText={setName}
@@ -160,7 +160,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={s.input}
                 placeholder="tu@email.com"
-                placeholderTextColor="rgba(31,27,14,0.38)"
+                placeholderTextColor="rgba(27,29,23,0.38)"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -176,7 +176,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={s.input}
                 placeholder="600 123 456"
-                placeholderTextColor="rgba(31,27,14,0.38)"
+                placeholderTextColor="rgba(27,29,23,0.38)"
                 keyboardType="phone-pad"
                 value={phone}
                 onChangeText={setPhone}
@@ -190,7 +190,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={s.input}
                 placeholder="España"
-                placeholderTextColor="rgba(31,27,14,0.38)"
+                placeholderTextColor="rgba(27,29,23,0.38)"
                 autoCapitalize="words"
                 value={country}
                 onChangeText={setCountry}
@@ -204,7 +204,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={s.input}
                 placeholder="Madrid"
-                placeholderTextColor="rgba(31,27,14,0.38)"
+                placeholderTextColor="rgba(27,29,23,0.38)"
                 autoCapitalize="words"
                 value={city}
                 onChangeText={setCity}
@@ -218,7 +218,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={s.input}
                 placeholder="DD/MM/AAAA"
-                placeholderTextColor="rgba(31,27,14,0.38)"
+                placeholderTextColor="rgba(27,29,23,0.38)"
                 keyboardType="number-pad"
                 maxLength={10}
                 value={birth}
@@ -233,7 +233,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={[s.input, { flex: 1 }]}
                 placeholder="Mínimo 8 caracteres"
-                placeholderTextColor="rgba(31,27,14,0.38)"
+                placeholderTextColor="rgba(27,29,23,0.38)"
                 secureTextEntry={!showPw}
                 value={password}
                 onChangeText={setPassword}
@@ -274,7 +274,7 @@ export default function RegisterScreen() {
               <TextInput
                 style={[s.input, { flex: 1 }]}
                 placeholder="Repite tu contraseña"
-                placeholderTextColor="rgba(31,27,14,0.38)"
+                placeholderTextColor="rgba(27,29,23,0.38)"
                 secureTextEntry={!showPw2}
                 value={password2}
                 onChangeText={setPassword2}
@@ -343,7 +343,7 @@ const s = StyleSheet.create({
   bg: { flex: 1, width, height },
   overlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(255,247,209,0.30)',
+    backgroundColor: 'rgba(248,249,244,0.25)',
   },
   kav: { flex: 1 },
   scroll: {
@@ -406,7 +406,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     marginBottom: 14,
     minHeight: 54,
-    shadowColor: '#785A00',
+    shadowColor: '#2E3320',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
@@ -470,14 +470,12 @@ const s = StyleSheet.create({
   // Botón
   btnPrimary: {
     backgroundColor: Colors.primary,
-    borderRadius: 30,
+    borderRadius: 999,
     paddingVertical: 17,
     alignItems: 'center',
     marginTop: 12,
     marginBottom: 20,
-    // borde inferior más oscuro: efecto botón "pulsable"
-    borderBottomWidth: 4,
-    borderBottomColor: Colors.primaryDark,
+    ...ButtonShadow,
   },
   btnText: {
     color: Colors.ink,
@@ -494,7 +492,7 @@ const s = StyleSheet.create({
   },
   checkboxOn: { backgroundColor: Colors.primary },
   checkMark: { color: Colors.ink, fontSize: 14, fontFamily: Fonts.extrabold,},
-  consentText: { flex: 1, fontSize: 13, lineHeight: 19, color: '#1F1B0E' },
+  consentText: { flex: 1, fontSize: 13, lineHeight: 19, color: '#1B1D17' },
   consentLink: { color: GREEN, fontFamily: Fonts.bold, textDecorationLine: 'underline' },
   loginRow: {
     flexDirection: 'row',

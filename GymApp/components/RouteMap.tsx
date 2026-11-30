@@ -12,13 +12,13 @@ type Coord = { latitude: number; longitude: number };
 export default function RouteMap({ coords, isDark }: { coords: Coord[]; isDark: boolean }) {
   const W = width - 72;
   const H = 200;
-  const bg = isDark ? '#111111' : '#FFF7D1';
+  const bg = isDark ? '#111111' : '#F8F9F4';
   const routeColor = Colors.primary;
 
   if (coords.length < 2) {
     return (
       <View style={[styles.container, { backgroundColor: bg, width: W, height: H }]}>
-        <Text style={{ color: isDark ? '#A1A1A0' : '#6A6142', fontSize: 13, fontFamily: 'PlusJakartaSans-Regular' }}>
+        <Text style={{ color: isDark ? '#A1A1A0' : '#6B6E66', fontSize: 13, fontFamily: 'PlusJakartaSans-Regular' }}>
           Mapa disponible en dispositivo físico
         </Text>
       </View>
@@ -48,7 +48,7 @@ export default function RouteMap({ coords, isDark }: { coords: Coord[]; isDark: 
       <Svg width={W} height={H}>
         <Polyline points={points} fill="none" stroke={routeColor} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
         <Circle cx={toX(last.longitude)} cy={toY(last.latitude)} r={14} fill={routeColor + '33'} />
-        <Circle cx={toX(coords[0].longitude)} cy={toY(coords[0].latitude)} r={6} fill={isDark ? '#A1A1A0' : '#6A6142'} />
+        <Circle cx={toX(coords[0].longitude)} cy={toY(coords[0].latitude)} r={6} fill={isDark ? '#A1A1A0' : '#6B6E66'} />
         <Circle cx={toX(last.longitude)} cy={toY(last.latitude)} r={8} fill={routeColor} />
       </Svg>
     </View>

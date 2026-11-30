@@ -3,16 +3,16 @@ import { StyleSheet } from 'react-native';
 // Colores, textos y tipos que comparten las piezas de la pantalla de ejercicios.
 
 export const G = {
-  primary:     '#FFC400',   // amarillo (estilo Limón): botones
-  primaryDark: '#FFE15C',   // amarillo medio: filtro activo
-  primaryLt:   '#FFF1B0',
-  ink:         '#1F1B0E',   // texto encima del amarillo
-  accent:      '#8A6100',   // texto destacado sobre blanco
+  primary:     '#E6F03C',   // lima (estilo Lima): botones
+  primaryDark: '#EEF57A',   // lima medio: filtro activo
+  primaryLt:   '#F6F9CF',
+  ink:         '#1B1D17',   // texto encima del lima
+  accent:      '#5E6600',   // texto destacado sobre blanco
   white:       '#FFFFFF',
-  bgPage:      '#FFF7D1',
-  border:      '#F1E4B0',
-  textMain:    '#1F1B0E',
-  textSub:     '#6A6142',
+  bgPage:      '#F8F9F4',
+  border:      '#ECEEE4',
+  textMain:    '#1B1D17',
+  textSub:     '#6B6E66',
   textHint:    '#888780',
   danger:      '#E24B4A',
 };
@@ -41,7 +41,7 @@ export const GROUP_COLORS: Record<string, { bg: string; text: string; accent: st
   Tríceps: { bg: '#F0FDF4', text: '#14532D', accent: '#22C55E' },
   Abdomen: { bg: '#FFF7ED', text: '#9A3412', accent: '#F97316' },
   Calentamiento: { bg: '#FEF9C3', text: '#854D0E', accent: '#EAB308' },
-  default: { bg: '#F1F5F9', text: '#475569', accent: '#A89D73' },
+  default: { bg: '#F1F5F9', text: '#475569', accent: '#A3A69B' },
 };
 
 export const EMPTY_FORM = {

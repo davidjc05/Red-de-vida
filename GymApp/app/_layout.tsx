@@ -5,7 +5,7 @@ import ServerWakeBanner from '@/components/ServerWakeBanner';
 import { Colors, Fonts } from '@/constants/colors';
 
 export default function AuthLayout() {
-  // Letra del estilo Limón. Si tarda o falla, la app sigue con la letra del sistema.
+  // Letra del estilo Lima. Si tarda o falla, la app sigue con la letra del sistema.
   const [fontsLoaded, fontError] = useFonts({
     [Fonts.regular]: require('../assets/fonts/PlusJakartaSans_400Regular.ttf'),
     [Fonts.semibold]: require('../assets/fonts/PlusJakartaSans_600SemiBold.ttf'),

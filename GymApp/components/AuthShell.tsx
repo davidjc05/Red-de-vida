@@ -1,11 +1,11 @@
 import React from 'react';
-import { Colors, Fonts, CardShadow } from '../constants/colors';
+import { Colors, Fonts, CardShadow, ButtonShadow } from '../constants/colors';
 import {
   View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView,
   Platform, ScrollView, StyleSheet, ImageBackground, TextInputProps,
 } from 'react-native';
 
-// Estilo Limón: textos oscuros y botón amarillo (se mantiene la foto de fondo)
+// Estilo Lima: textos oscuros y botón lima (se mantiene la foto de fondo)
 const GREEN = Colors.ink;
 
 // Marco común de las pantallas de verificación y recuperación (mismo fondo que el login)
@@ -40,7 +40,7 @@ export function AuthInput(props: TextInputProps & { label: string }) {
       <TextInput
         {...rest}
         style={[s.input, style]}
-        placeholderTextColor="rgba(31,27,14,0.38)"
+        placeholderTextColor="rgba(27,29,23,0.38)"
       />
     </View>
   );
@@ -65,7 +65,7 @@ export function AuthButton({ text, onPress, loading, secondary }: {
 
 const s = StyleSheet.create({
   bg: { flex: 1 },
-  overlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255,247,209,0.30)' },
+  overlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(248,249,244,0.25)' },
   scroll: { flexGrow: 1, justifyContent: 'center', padding: 24 },
   card: {
     backgroundColor: 'rgba(255,255,255,0.95)', borderRadius: 26, padding: 22, ...CardShadow,
@@ -77,7 +77,7 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border, borderRadius: 14, paddingHorizontal: 14,
     paddingVertical: 13, fontSize: 16, color: GREEN, fontFamily: Fonts.semibold,
   },
-  btn: { backgroundColor: Colors.primary, borderRadius: 30, paddingVertical: 15, alignItems: 'center', marginTop: 6, borderBottomWidth: 4, borderBottomColor: Colors.primaryDark },
+  btn: { backgroundColor: Colors.primary, borderRadius: 999, paddingVertical: 15, alignItems: 'center', marginTop: 6, ...ButtonShadow },
   btnSecondary: { backgroundColor: 'transparent', borderWidth: 1.5, borderBottomWidth: 1.5, borderColor: GREEN },
   btnText: { color: Colors.ink, fontSize: 16, fontFamily: Fonts.extrabold,},
 });

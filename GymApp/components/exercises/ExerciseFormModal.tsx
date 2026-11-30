@@ -264,7 +264,7 @@ const s = StyleSheet.create({
   btnSave: {
     flex: 1,
     backgroundColor: G.primary,
-    borderRadius: 10,
+    borderRadius: 999,
     paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',

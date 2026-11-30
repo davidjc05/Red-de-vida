@@ -37,7 +37,7 @@ const P = {
   slate:    '#0F172A',
   slateCard:'#1E293B',
   border:   '#334155',
-  textDim:  '#A89D73',
+  textDim:  '#A3A69B',
   red:      '#C4242A',
   yellow:   '#F59E0B',
   blue:     '#3B82F6',
@@ -48,11 +48,11 @@ const EXERCISE_COLORS = [P.green, P.blue, P.yellow, P.purple, '#EC4899', '#14B8A
 
 // Paleta compartida con el calendario (misma ground, superficie y bordes)
 const makePalette = (isDark: boolean) => ({
-  bg:      isDark ? '#111111' : '#FFF7D1',
-  surface: isDark ? '#1F1B0E' : '#FFFFFF',
-  text:    isDark ? '#F2F2F0' : '#1F1B0E',
-  textSub: isDark ? '#A1A1A0' : '#6A6142',
-  border:  isDark ? '#2A2A2A' : '#F1E4B0',
+  bg:      isDark ? '#111111' : '#F8F9F4',
+  surface: isDark ? '#1B1D17' : '#FFFFFF',
+  text:    isDark ? '#F2F2F0' : '#1B1D17',
+  textSub: isDark ? '#A1A1A0' : '#6B6E66',
+  border:  isDark ? '#2A2A2A' : '#ECEEE4',
 });
 
 // "1.2t" -> { num: '1.2', unit: 't' } para pintar la unidad más pequeña y en gris
@@ -741,7 +741,7 @@ export default function ProfileScreen() {
             <Text style={[s.heroEmail, { color: C.textSub }]} numberOfLines={1}>{user?.email ?? ''}</Text>
             <View style={[
               s.roleBadge,
-              { backgroundColor: isAdmin ? '#FEF3C7' : isDark ? '#2A2A2A' : '#F1E4B0' },
+              { backgroundColor: isAdmin ? '#FEF3C7' : isDark ? '#2A2A2A' : '#ECEEE4' },
             ]}>
               <Text style={[
                 s.roleText,

@@ -29,7 +29,7 @@ function Dot({ coordinate, color, size }: { coordinate: Coord; color: string; si
 export default function RouteMap({ coords, isDark }: { coords: Coord[]; isDark: boolean }) {
   const W = width - 72;
   const H = 200;
-  const bg = isDark ? '#111111' : '#FFF7D1';
+  const bg = isDark ? '#111111' : '#F8F9F4';
   const mapRef = useRef<MapView>(null);
   const [ready, setReady] = useState(false);
 
@@ -53,7 +53,7 @@ export default function RouteMap({ coords, isDark }: { coords: Coord[]; isDark: 
   if (coords.length === 0) {
     return (
       <View style={[styles.container, { backgroundColor: bg, width: W, height: H }]}>
-        <Text style={{ color: isDark ? '#A1A1A0' : '#6A6142', fontSize: 13, fontFamily: 'PlusJakartaSans-Regular' }}>
+        <Text style={{ color: isDark ? '#A1A1A0' : '#6B6E66', fontSize: 13, fontFamily: 'PlusJakartaSans-Regular' }}>
           Iniciando GPS...
         </Text>
       </View>
@@ -91,7 +91,7 @@ export default function RouteMap({ coords, isDark }: { coords: Coord[]; isDark: 
             lineJoin="round"
           />
         )}
-        {coords.length >= 2 && <Dot coordinate={first} color={isDark ? '#A1A1A0' : '#6A6142'} size={14} />}
+        {coords.length >= 2 && <Dot coordinate={first} color={isDark ? '#A1A1A0' : '#6B6E66'} size={14} />}
         <Dot coordinate={last} color={Colors.accent} size={18} />
       </MapView>
     </View>

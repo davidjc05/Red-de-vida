@@ -250,7 +250,7 @@ const s = StyleSheet.create({
     backgroundColor: G.primary,
     paddingHorizontal: 18,
     paddingVertical: 11,
-    borderRadius: 10,
+    borderRadius: 999,
     marginTop: 4,
   },
 

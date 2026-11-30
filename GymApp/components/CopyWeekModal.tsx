@@ -221,5 +221,5 @@ const s = StyleSheet.create({
   summary: { fontSize: 13, lineHeight: 19, padding: 12, borderRadius: 12 },
   btns: { flexDirection: 'row', gap: 10 },
   btnCancel: { flex: 1, height: 48, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  btnOk: { flex: 1, height: 48, borderRadius: 12, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' },
+  btnOk: { flex: 1, height: 48, borderRadius: 999, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' },
 });

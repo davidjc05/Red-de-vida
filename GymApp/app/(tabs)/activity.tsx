@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Svg, { Polyline } from 'react-native-svg';
-import { Colors } from '../../constants/colors';
+import { Colors, ButtonShadow } from '../../constants/colors';
 import RouteMap from '../../components/RouteMap';
 import { getMe, getRole, saveActivity, getClientActivities } from '../../services/api';
 
@@ -130,11 +130,11 @@ function PaceChart({ paces, isDark }: { paces: number[]; isDark: boolean }) {
 function BigMetric({ value, label, unit, color, isDark }: {
   value: string; label: string; unit: string; color: string; isDark: boolean;
 }) {
-  const bg = isDark ? '#1F1B0E' : '#FFFFFF';
-  const text = isDark ? '#F2F2F0' : '#1F1B0E';
-  const sub = isDark ? '#A1A1A0' : '#6A6142';
+  const bg = isDark ? '#1B1D17' : '#FFFFFF';
+  const text = isDark ? '#F2F2F0' : '#1B1D17';
+  const sub = isDark ? '#A1A1A0' : '#6B6E66';
   return (
-    <View style={[bm.card, { backgroundColor: bg, borderColor: isDark ? '#2A2A2A' : '#F1E4B0' }]}>
+    <View style={[bm.card, { backgroundColor: bg, borderColor: isDark ? '#2A2A2A' : '#ECEEE4' }]}>
       <Text style={[bm.label, { color: sub }]}>{label}</Text>
       <Text style={[bm.value, { color: text }]}>{value}</Text>
       <Text style={[bm.unit, { color: sub }]}>{unit}</Text>
@@ -154,11 +154,11 @@ function ClientActivity() {
   const isDark = useColorScheme() === 'dark';
 
   const C = {
-    bg:      isDark ? '#111111' : '#FFF7D1',
-    surface: isDark ? '#1F1B0E' : '#FFFFFF',
-    text:    isDark ? '#F2F2F0' : '#1F1B0E',
-    textSub: isDark ? '#A1A1A0' : '#6A6142',
-    border:  isDark ? '#2A2A2A' : '#F1E4B0',
+    bg:      isDark ? '#111111' : '#F8F9F4',
+    surface: isDark ? '#1B1D17' : '#FFFFFF',
+    text:    isDark ? '#F2F2F0' : '#1B1D17',
+    textSub: isDark ? '#A1A1A0' : '#6B6E66',
+    border:  isDark ? '#2A2A2A' : '#ECEEE4',
     error:   '#EF4444',
   };
 
@@ -695,11 +695,11 @@ function paceText(elapsed: number, distanceM: number): string {
 function TrainerActivity() {
   const isDark = useColorScheme() === 'dark';
   const C = {
-    bg:      isDark ? '#111111' : '#FFF7D1',
-    surface: isDark ? '#1F1B0E' : '#FFFFFF',
-    text:    isDark ? '#F2F2F0' : '#1F1B0E',
-    sub:     isDark ? '#A1A1A0' : '#6A6142',
-    border:  isDark ? '#2A2A2A' : '#F1E4B0',
+    bg:      isDark ? '#111111' : '#F8F9F4',
+    surface: isDark ? '#1B1D17' : '#FFFFFF',
+    text:    isDark ? '#F2F2F0' : '#1B1D17',
+    sub:     isDark ? '#A1A1A0' : '#6B6E66',
+    border:  isDark ? '#2A2A2A' : '#ECEEE4',
   };
   const [groups, setGroups] = useState<ClientGroup[]>([]);
   const [loading, setLoading] = useState(true);
@@ -816,7 +816,7 @@ const s = StyleSheet.create({
   statItem: { alignItems: 'center', gap: 2 },
   statVal: { fontSize: 32, lineHeight: 34, fontFamily: FC },
   statLbl: { fontSize: 12, fontFamily: FB },
-  startBtn: { borderRadius: 999, paddingVertical: 18, borderBottomWidth: 4, borderBottomColor: Colors.primaryDark, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 12 },
+  startBtn: { borderRadius: 999, paddingVertical: 18, ...ButtonShadow, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 12 },
   startBtnText: { color: Colors.ink, fontSize: 22, fontFamily: FC, letterSpacing: 0.5 },
   webNote: { borderRadius: 12, borderWidth: 1, padding: 12 },
   // Running

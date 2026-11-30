@@ -14,7 +14,7 @@ import {
   User,
 } from 'lucide-react-native';
 
-// Icono de pestaña: la activa lleva una pastilla amarilla detrás
+// Icono de pestaña: la activa lleva una pastilla lima detrás
 function TabIcon({ Icon, color, focused }: { Icon: React.ComponentType<{ size?: number; color?: string }>; color: string; focused: boolean }) {
   return (
     <View style={{
@@ -62,14 +62,14 @@ export default function TabsLayout() {
         headerShown: false,
 
         tabBarActiveTintColor: Colors.ink,
-        tabBarInactiveTintColor: '#8C8466',
+        tabBarInactiveTintColor: '#8A8D84',
 
-        // Barra blanca a todo lo ancho, con una línea fina amarilla arriba (estilo Limón)
+        // Barra blanca a todo lo ancho; la pestaña activa lleva una pastilla lima (estilo Lima)
         tabBarStyle: {
           height: 80,
           backgroundColor: '#FFFFFF',
           borderTopWidth: 1,
-          borderTopColor: '#F5EBC4',
+          borderTopColor: '#EEF0E8',
           paddingTop: 8,
           paddingBottom: 12,
         },

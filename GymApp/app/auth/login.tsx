@@ -14,7 +14,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Colors, Fonts, CardShadow } from '../../constants/colors';
+import { Colors, Fonts, CardShadow, ButtonShadow } from '../../constants/colors';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react-native';
 import { login, getRole, homeFor } from '../../services/api';
 import { notify } from '../../services/ui';
@@ -88,7 +88,7 @@ export default function LoginScreen() {
               <TextInput
                 style={s.input}
                 placeholder="tu@email.com"
-                placeholderTextColor="rgba(31,27,14,0.38)"
+                placeholderTextColor="rgba(27,29,23,0.38)"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -104,7 +104,7 @@ export default function LoginScreen() {
               <TextInput
                 style={[s.input, { flex: 1 }]}
                 placeholder="••••••••"
-                placeholderTextColor="rgba(31,27,14,0.38)"
+                placeholderTextColor="rgba(27,29,23,0.38)"
                 secureTextEntry={!showPassword}
                 value={password}
                 onChangeText={setPassword}
@@ -151,7 +151,7 @@ export default function LoginScreen() {
   );
 }
 
-// Estilo Limón: textos oscuros, botón amarillo y el formulario en una tarjeta blanca sobre la foto
+// Estilo Lima: textos oscuros, botón lima y el formulario en una tarjeta blanca sobre la foto
 const GREEN = Colors.ink;
 const GREEN_LIGHT = '#FFFFFF';
 
@@ -159,7 +159,7 @@ const s = StyleSheet.create({
   bg: { flex: 1, width, height },
   overlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(255,247,209,0.30)',
+    backgroundColor: 'rgba(248,249,244,0.25)',
   },
   kav: { flex: 1 },
   scroll: {
@@ -208,7 +208,7 @@ const s = StyleSheet.create({
     marginBottom: 16,
     minHeight: 54,
     // Glassmorphism suave
-    shadowColor: '#785A00',
+    shadowColor: '#2E3320',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
@@ -231,14 +231,12 @@ const s = StyleSheet.create({
   // Botón
   btnPrimary: {
     backgroundColor: Colors.primary,
-    borderRadius: 30,
+    borderRadius: 999,
     paddingVertical: 17,
     alignItems: 'center',
     marginTop: 8,
     marginBottom: 20,
-    // borde inferior más oscuro: efecto botón "pulsable"
-    borderBottomWidth: 4,
-    borderBottomColor: Colors.primaryDark,
+    ...ButtonShadow,
   },
   btnText: {
     color: Colors.ink,

@@ -93,7 +93,7 @@ const s = StyleSheet.create({
     backgroundColor: G.white,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#F1E4B0',
+    borderColor: '#ECEEE4',
     overflow: 'hidden',
 
     minHeight: 104,

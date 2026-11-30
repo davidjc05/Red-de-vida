@@ -21,7 +21,7 @@ const DAY_NAMES_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const DAY_NAMES_FULL  = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const MONTH_NAMES     = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-const BLOCK_COLORS = ['#8A6100', '#6366F1', '#C2410C', '#DB2777', '#0284C7', '#15803D'];
+const BLOCK_COLORS = ['#5E6600', '#6366F1', '#C2410C', '#DB2777', '#0284C7', '#15803D'];
 
 const toDateString = (d: Date) => {
   const y = d.getFullYear();
@@ -100,11 +100,11 @@ export default function CalendarScreen() {
   const loadedOnce = useRef(false);
 
   const C = {
-    bg:      isDark ? '#111111' : '#FFF7D1',
-    surface: isDark ? '#1F1B0E' : '#FFFFFF',
-    text:    isDark ? '#F2F2F0' : '#1F1B0E',
-    sub:     isDark ? '#A1A1A0' : '#6A6142',
-    border:  isDark ? '#2A2A2A' : '#F1E4B0',
+    bg:      isDark ? '#111111' : '#F8F9F4',
+    surface: isDark ? '#1B1D17' : '#FFFFFF',
+    text:    isDark ? '#F2F2F0' : '#1B1D17',
+    sub:     isDark ? '#A1A1A0' : '#6B6E66',
+    border:  isDark ? '#2A2A2A' : '#ECEEE4',
   };
 
   useEffect(() => {
@@ -809,7 +809,7 @@ const s = StyleSheet.create({
   },
   modalHandle: {
     width: 36, height: 4, borderRadius: 2,
-    backgroundColor: '#E6D9A3',
+    backgroundColor: '#D9DCCF',
     alignSelf: 'center',
     marginBottom: 16,
   },
@@ -890,7 +890,7 @@ const s = StyleSheet.create({
   // Botones acción modal
   btnConfirm: {
     backgroundColor: Colors.primary,
-    paddingVertical: 15, borderRadius: 12, alignItems: 'center',
+    paddingVertical: 15, borderRadius: 999, alignItems: 'center',
   },
   btnConfirmText: { color: Colors.ink, fontFamily: FBB, fontSize: 16 },
   btnDecline: {
@@ -914,7 +914,7 @@ const s = StyleSheet.create({
   // ── Active Workout Panel ──
   activeWorkoutBox: {
     borderWidth: 1,
-    borderColor: '#F1E4B0',
+    borderColor: '#ECEEE4',
     backgroundColor: '#FFFFFF',
 
     padding: 16,
@@ -998,9 +998,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 32,
-    backgroundColor: '#FFF7D1',
+    backgroundColor: '#F8F9F4',
     borderTopWidth: 1,
-    borderTopColor: '#F1E4B0',
+    borderTopColor: '#ECEEE4',
   },
 
 });

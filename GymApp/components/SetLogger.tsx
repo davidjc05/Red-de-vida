@@ -193,7 +193,7 @@ const s = StyleSheet.create({
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   status: { fontSize: 13, fontFamily: FBB, flexShrink: 1 },
   saveBtn: {
-    backgroundColor: Colors.primary, borderRadius: 12, minHeight: 44, minWidth: 140,
+    backgroundColor: Colors.primary, borderRadius: 999, minHeight: 44, minWidth: 140,
     paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center',
   },
   saveText: { color: Colors.ink, fontFamily: FBB, fontSize: 15 },

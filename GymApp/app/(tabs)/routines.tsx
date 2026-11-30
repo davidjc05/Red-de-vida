@@ -35,7 +35,7 @@ type User = { id: number; name: string; email: string; role: string };
 const { width } = Dimensions.get('window');
 const isTablet = width > 768;
 // Un solo tono (el de la marca) en distintas intensidades: el color no distingue bloques, lo hace el nombre
-const BLOCK_COLORS = ['#8A6100', '#B07D00', '#6E4E00', '#A3700A', '#7A5600', '#C08A00'];
+const BLOCK_COLORS = ['#5E6600', '#6F7A00', '#4B5200', '#7E8A0A', '#5A6300', '#8A9612'];
 const MUSCLE_GROUPS = ['Todos', 'Calentamiento', 'Pecho', 'Espalda', 'Piernas', 'Hombros', 'Bíceps', 'Tríceps', 'Abdomen'];
 const uid = () => Date.now().toString() + Math.random().toString(36).slice(2, 6);
 
@@ -76,12 +76,12 @@ export default function RoutinesScreen() {
 
   // Misma paleta que calendario y perfil
   const C = {
-    bg:      isDark ? '#111111' : '#FFF7D1',
-    surface: isDark ? '#1F1B0E' : '#FFFFFF',
-    card:    isDark ? '#1F1B0E' : '#FFFFFF',
-    text:    isDark ? '#F2F2F0' : '#1F1B0E',
-    textSub: isDark ? '#A1A1A0' : '#6A6142',
-    border:  isDark ? '#2A2A2A' : '#F1E4B0',
+    bg:      isDark ? '#111111' : '#F8F9F4',
+    surface: isDark ? '#1B1D17' : '#FFFFFF',
+    card:    isDark ? '#1B1D17' : '#FFFFFF',
+    text:    isDark ? '#F2F2F0' : '#1B1D17',
+    textSub: isDark ? '#A1A1A0' : '#6B6E66',
+    border:  isDark ? '#2A2A2A' : '#ECEEE4',
     error:   isDark ? '#E5566F' : '#C4242A',
   };
   // Fondo suave para lo seleccionado
@@ -1041,7 +1041,7 @@ const s = StyleSheet.create({
   createBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: Colors.primary,
-    minHeight: 44, paddingHorizontal: 16, borderRadius: 12,
+    minHeight: 44, paddingHorizontal: 16, borderRadius: 999,
   },
   createBtnText: { color: Colors.ink, fontSize: 15, fontFamily: FBB },
 
@@ -1149,7 +1149,7 @@ const s = StyleSheet.create({
   emptyAddBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: Colors.primary,
-    minHeight: 48, paddingHorizontal: 20, borderRadius: 12,
+    minHeight: 48, paddingHorizontal: 20, borderRadius: 999,
     marginTop: 8,
   },
   emptyAddText: { color: Colors.ink, fontSize: 15, fontFamily: FBB },
@@ -1314,7 +1314,7 @@ const s = StyleSheet.create({
   btnCancelText: { fontSize: 15, fontFamily: FBB },
   btnPrimary: {
     backgroundColor: Colors.primary,
-    borderRadius: 12,
+    borderRadius: 999,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
