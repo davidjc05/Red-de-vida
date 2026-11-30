@@ -6,7 +6,8 @@ import {
 } from 'react-native';
 import { useColorScheme } from '../../hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Play } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import CopyWeekModal from '../../components/CopyWeekModal';
 import SetLogger from '../../components/SetLogger';
 import { getMyAssignments, getClientAssignments, getRole, confirmWorkout, getMyWorkoutLogs, SetEntry } from '../../services/api';
@@ -91,6 +92,7 @@ export default function CalendarScreen() {
   const [viewMonth, setViewMonth] = useState(new Date().getMonth());
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedEvent, setSelectedEvent] = useState<Assignment | null>(null);
+  const router = useRouter();
   const [activeWorkout, setActiveWorkout] = useState<Assignment[]>([]);
   // series ya guardadas por entreno y ejercicio: { 'idEntreno_idEjercicio': [series] }
   const [savedSets, setSavedSets] = useState<Record<string, SetEntry[]>>({});
@@ -409,6 +411,19 @@ export default function CalendarScreen() {
               <View style={{ gap: 10, marginTop: 20, paddingHorizontal: 4 }}>
                 {!isAdmin && selectedEvent?.status === 'pending' && (
                   <>
+                    {/* Entreno guiado: un ejercicio cada vez con descanso (pantalla nueva) */}
+                    <TouchableOpacity
+                      style={[s.btnConfirm, { flexDirection: 'row', gap: 8 }]}
+                      onPress={() => {
+                        const id = String(selectedEvent.id);
+                        setSelectedEvent(null);
+                        router.push({ pathname: '/entreno/[id]', params: { id } });
+                      }}
+                      accessibilityRole="button"
+                    >
+                      <Play size={16} color={Colors.ink} fill={Colors.ink} />
+                      <Text style={s.btnConfirmText}>Empezar entrenamiento</Text>
+                    </TouchableOpacity>
                     <TouchableOpacity
                       style={s.btnConfirm}
                       onPress={async () => {

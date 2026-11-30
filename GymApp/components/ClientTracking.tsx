@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { getClientHistory, ClientHistory, HistoryWorkout } from '../services/api';
@@ -21,9 +21,10 @@ function formatDay(iso: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-type Props = { C: any; clients: { id: number; name: string; email: string }[] };
+// autoOpenId: abre ya desplegado ese cliente (se usa desde la pantalla Clientes); hideHeader quita el título
+type Props = { C: any; clients: { id: number; name: string; email: string }[]; autoOpenId?: number; hideHeader?: boolean };
 
-export default function ClientTracking({ C, clients }: Props) {
+export default function ClientTracking({ C, clients, autoOpenId, hideHeader }: Props) {
   const [openClient, setOpenClient] = useState<number | null>(null);
   const [openWorkout, setOpenWorkout] = useState<number | null>(null);
   const [cache, setCache] = useState<Record<number, ClientHistory>>({});
@@ -47,14 +48,21 @@ export default function ClientTracking({ C, clients }: Props) {
     }
   };
 
+  useEffect(() => {
+    if (autoOpenId != null) toggleClient(autoOpenId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOpenId]);
+
   if (clients.length === 0) return null;
 
   return (
     <View style={s.section}>
-      <View style={s.header}>
-        <Text style={[s.title, { color: C.text }]}>Seguimiento</Text>
-        <Text style={[s.sub, { color: C.textSub }]}>Toca un cliente para ver sus entrenos</Text>
-      </View>
+      {!hideHeader && (
+        <View style={s.header}>
+          <Text style={[s.title, { color: C.text }]}>Seguimiento</Text>
+          <Text style={[s.sub, { color: C.textSub }]}>Toca un cliente para ver sus entrenos</Text>
+        </View>
+      )}
 
       <View style={[s.card, { backgroundColor: C.surface, borderColor: C.border }]}>
         {clients.map((c, i) => {

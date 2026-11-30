@@ -32,11 +32,11 @@ export async function getRole(): Promise<string | null> {
   return await storage.getItem('role');
 }
 
-// Pantalla de inicio según el rol: el entrenador (admin) va a rutinas, el resto al calendario
+// Pantalla de inicio según el rol: la entrenadora (admin) va a su panel de clientes, el resto a Inicio
 export function homeFor(role?: string | null) {
   return role === 'admin'
-    ? ('/(tabs)/routines' as const)
-    : ('/(tabs)/calendar' as const);
+    ? ('/(tabs)/clients' as const)
+    : ('/(tabs)/inicio' as const);
 }
 
 // ── Sesión caducada ───────────────────────────────────────────

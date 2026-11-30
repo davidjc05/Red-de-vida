@@ -12,12 +12,11 @@ import {
   Bell, Moon, Lock, Download, Info, Camera, LogOut, ChevronRight, Pencil,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { Colors } from '../../constants/colors';
+import { Colors, CardShadow } from '../../constants/colors';
 import {
   getMe, deleteToken, getMyWorkoutLogs, getUsers, updateMe, setUserStatus,
   changePassword, exportMyData, deleteMyAccount, sendTestReminder,
 } from '../../services/api';
-import ClientTracking from '../../components/ClientTracking';
 import { notify, confirmAction } from '../../services/ui';
 import { TrainerForms, SendFormModal, MyForms } from '../../components/FormsPanel';
 import { parseBirth, formatBirth, ageFrom, maskBirth } from '../../services/dates';
@@ -698,7 +697,7 @@ export default function ProfileScreen() {
 
       <SendFormModal C={C} client={formClient} onClose={() => setFormClient(null)} />
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 60, width: '100%', maxWidth: 760, alignSelf: 'center' }} showsVerticalScrollIndicator={false}>
 
         {/* ════════════════════════════
             TÍTULO + IDENTIDAD
@@ -776,12 +775,6 @@ export default function ProfileScreen() {
             />
           </View>
         </View>
-
-        {isAdmin && (
-          <View style={{ paddingHorizontal: 16 }}>
-            <ClientTracking C={C} clients={sortedClients.filter(c => c.status !== 'pending')} />
-          </View>
-        )}
 
         {isAdmin && (
           <View style={[s.section, { paddingHorizontal: 16 }]}>
@@ -1061,13 +1054,14 @@ const s = StyleSheet.create({
   titleRow: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16 },
   pageTitle: { fontSize: 30, lineHeight: 32, fontFamily: FC },
 
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingBottom: 4 },
-  avatarWrap: { position: 'relative' },
+  // Cabecera centrada: foto con anillo lima, nombre y etiqueta
+  hero: { alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 4 },
+  avatarWrap: { position: 'relative', padding: 5, borderRadius: 60, borderWidth: 4, borderColor: Colors.primary },
   avatarPlaceholder: {
-    width: 72, height: 72, borderRadius: 36,
+    width: 88, height: 88, borderRadius: 44,
     alignItems: 'center', justifyContent: 'center',
   },
-  avatarImg: { width: 72, height: 72, borderRadius: 36 },
+  avatarImg: { width: 88, height: 88, borderRadius: 44 },
   avatarInitials: { fontSize: 28, fontFamily: FC },
   avatarEditBadge: {
     position: 'absolute', bottom: -2, right: -2,
@@ -1075,10 +1069,10 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1,
   },
-  heroInfo: { flex: 1, gap: 4, alignItems: 'flex-start' },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'stretch', minHeight: 32 },
-  heroName: { fontSize: 20, fontFamily: FBB, flexShrink: 1 },
-  heroEmail: { fontSize: 13, fontFamily: FB, alignSelf: 'stretch' },
+  heroInfo: { gap: 4, alignItems: 'center', alignSelf: 'stretch' },
+  nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 32 },
+  heroName: { fontSize: 22, fontFamily: FBB, flexShrink: 1 },
+  heroEmail: { fontSize: 13, fontFamily: FB, textAlign: 'center' },
   roleBadge: { paddingHorizontal: 10, height: 22, borderRadius: 99, justifyContent: 'center', marginTop: 2 },
   roleText: { fontSize: 12, fontFamily: FBB },
 
@@ -1089,7 +1083,7 @@ const s = StyleSheet.create({
   sectionSub: { fontSize: 12, fontFamily: FB },
 
   // KPIs: un solo contenedor dividido por líneas
-  statsRow: { flexDirection: 'row', borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  statsRow: { flexDirection: 'row', borderRadius: 22, borderWidth: 0, ...CardShadow },
   statsDivider: { width: 1, alignSelf: 'stretch', marginVertical: 14 },
 
   // Progreso
@@ -1126,7 +1120,7 @@ const s = StyleSheet.create({
   statusPillText: { fontSize: 12, fontFamily: FBB },
 
   // Ajustes
-  settingsCard: { borderRadius: 14, borderWidth: 1, paddingHorizontal: 16, overflow: 'hidden' },
+  settingsCard: { borderRadius: 22, borderWidth: 0, paddingHorizontal: 18, ...CardShadow },
 
   // Estado vacío: conserva el marco con un borde discontinuo
   emptyCard: {
