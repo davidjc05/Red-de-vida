@@ -35,11 +35,11 @@ const TABS: { name: string; title: string; Icon: IconT }[] = [
 
 // Qué pestañas se ven según quién entra. Rutinas y Ejercicios están juntas en "Librería"
 // (sus pantallas siguen existiendo, pero se abren desde allí).
-// Actividad (correr / caminar) solo tiene sentido en el móvil: en la web no aparece;
-// en el móvil se abre desde los accesos directos de Inicio y de Clientes.
+// Actividad: la entrenadora la tiene siempre como pestaña (ve las carreras y paseos de sus clientes).
+// Los clientes la abren desde Inicio, y solo en el móvil (en la web no tiene sentido sin GPS).
 function visibleTabs(isAdmin: boolean) {
   return isAdmin
-    ? ['clients', 'calendar', 'library', 'profile']
+    ? ['clients', 'calendar', 'library', 'activity', 'profile']
     : ['inicio', 'calendar', 'progress', 'library', 'profile'];
 }
 

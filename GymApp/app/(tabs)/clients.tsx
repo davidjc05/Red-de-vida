@@ -4,7 +4,7 @@
 // En el ordenador se ve como un panel de control a dos columnas.
 import React, { useCallback, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput,
+  ActivityIndicator, Modal, RefreshControl, ScrollView, StyleSheet, Text, TextInput,
   TouchableOpacity, View,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -301,12 +301,10 @@ export default function ClientsScreen() {
         <IconBox size={36}><Dumbbell size={18} color={Colors.ink} /></IconBox>
         <Text style={st.shortcutText}>Asignar entrenos</Text>
       </TouchableOpacity>
-      {Platform.OS !== 'web' && (
-        <TouchableOpacity style={st.shortcut} onPress={() => router.push('/(tabs)/activity')} accessibilityRole="button">
-          <IconBox size={36}><Activity size={18} color={Colors.ink} /></IconBox>
-          <Text style={st.shortcutText}>Carreras y paseos</Text>
-        </TouchableOpacity>
-      )}
+      <TouchableOpacity style={st.shortcut} onPress={() => router.push('/(tabs)/activity')} accessibilityRole="button">
+        <IconBox size={36}><Activity size={18} color={Colors.ink} /></IconBox>
+        <Text style={st.shortcutText}>Carreras y paseos</Text>
+      </TouchableOpacity>
     </View>
   );
 

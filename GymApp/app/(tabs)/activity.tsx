@@ -799,9 +799,10 @@ function TrainerActivity() {
 export default function ActivityScreen() {
   const [role, setRole] = useState<string | null | undefined>(undefined);
   useEffect(() => { getRole().then(setRole).catch(() => setRole(null)); }, []);
-  // Correr / caminar necesita el GPS del móvil: en la web esta pantalla no existe
-  if (Platform.OS === 'web') return <Redirect href="/" />;
   if (role === undefined) return null;
+  // Correr / caminar necesita el GPS del móvil: en la web los clientes no tienen esta pantalla
+  // (la entrenadora sí, para ver la actividad de sus clientes)
+  if (Platform.OS === 'web' && role !== 'admin') return <Redirect href="/" />;
   return role === 'admin' ? <TrainerActivity /> : <ClientActivity />;
 }
 
