@@ -9,13 +9,14 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-  CheckCircle2, ChevronRight, Flame, Hourglass, LogOut, MessageCircle, UserRound, X,
+  CheckCircle2, ChevronRight, CirclePlay, Flame, Hourglass, LogOut, MessageCircle, UserRound, X,
 } from 'lucide-react-native';
 import { Colors, Fonts } from '../constants/colors';
 import { deleteToken, getMyAssignments, getUsers } from '../services/api';
 import { stateOf } from '../services/workoutState';
 import { confirmAction } from '../services/ui';
 import { Avatar, IconBox, useWide } from './ui/kit';
+import { startTutorial } from './Tutorial';
 
 const DAY = 86400000;
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -215,6 +216,8 @@ export function ProfilePanel({ user, visible, onClose, anchor = 'top-right' }: {
         ) : (
           <>
             <Item icon={<MessageCircle size={18} color={Colors.ink} />} label="Hablar con mi entrenadora" onPress={() => go('/(tabs)/chat')} />
+            <Item icon={<CirclePlay size={18} color={Colors.ink} />} label="Ver tutorial de nuevo"
+              sub="Repasa cómo funciona la app" onPress={() => { onClose(); setTimeout(startTutorial, 250); }} />
           </>
         )}
         <Item icon={<LogOut size={18} color={Colors.error} />} label="Cerrar sesión" danger onPress={logout} last />

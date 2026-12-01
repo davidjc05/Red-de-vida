@@ -1,12 +1,14 @@
 import { Tabs, Redirect, useRouter } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { PlatformPressable } from 'expo-router/react-navigation';
 import { Image, Platform, Text, TouchableOpacity, View } from 'react-native';
 import { Colors, Fonts } from '../../constants/colors';
 import { getChatUnread, getMe, getToken, setOnUnauthorized } from '../../services/api';
 import { Avatar, useWide } from '../../components/ui/kit';
 import { onChatChanged, usePolling } from '../../components/ChatThread';
 import { ProfileButton } from '../../components/ProfileMenu';
+import { TutorialOverlay, TutorialTarget } from '../../components/Tutorial';
 
 import {
   House,
@@ -81,8 +83,8 @@ function Sidebar({ state, emitter, navigateToTab, names, user, badges }: BottomT
         if (!route) return null;
         const on = current === name;
         return (
+          <TutorialTarget key={name} id={`tab-${name}`}>
           <TouchableOpacity
-            key={name}
             onPress={() => {
               const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
               if (!on && !e.defaultPrevented) navigateToTab(route.key);
@@ -103,11 +105,13 @@ function Sidebar({ state, emitter, navigateToTab, names, user, badges }: BottomT
               </View>
             )}
           </TouchableOpacity>
+          </TutorialTarget>
         );
       })}
       <View style={{ flex: 1 }} />
       {/* Tu foto y nombre: al tocarlos se abre el panel de perfil */}
       {user && (
+        <TutorialTarget id="profile-side">
         <ProfileButton user={user} anchor="bottom-left">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 18, backgroundColor: current === 'profile' ? Colors.primary : Colors.primaryLight }}>
             <Avatar name={user.name} size={38} uri={user.avatar} />
@@ -120,6 +124,7 @@ function Sidebar({ state, emitter, navigateToTab, names, user, badges }: BottomT
             <ChevronUp size={18} color={Colors.textSecondary} />
           </View>
         </ProfileButton>
+        </TutorialTarget>
       )}
     </View>
   );
@@ -132,6 +137,8 @@ export default function TabsLayout() {
   const [ready, setReady] = useState(false);
   const [loggedOut, setLoggedOut] = useState(false);
   const [unread, setUnread] = useState(0);
+  // El tutorial siempre empieza en Inicio
+  const goHome = useCallback(() => router.navigate('/(tabs)/inicio'), [router]);
 
   // Globo de la pestaña Chat: mensajes sin leer (se comprueba cada 20 s con la app a la vista)
   const checkUnread = () => { getChatUnread().then(setUnread).catch(() => {}); };
@@ -165,6 +172,7 @@ export default function TabsLayout() {
   const names = visibleTabs(isAdmin);
 
   return (
+    <View style={{ flex: 1 }}>
     <Tabs
       tabBar={wide ? props => <Sidebar {...props} names={names} user={user} badges={{ chat: unread }} /> : undefined}
       screenOptions={{
@@ -215,9 +223,20 @@ export default function TabsLayout() {
             tabBarIcon: ({ color, focused }) => (
               <TabIcon Icon={t.Icon} color={String(color)} focused={focused} />
             ),
+            // Botones de la barra de abajo envueltos para que el tutorial sepa dónde están
+            ...(names.includes(t.name) && {
+              tabBarButton: (props: any) => (
+                <TutorialTarget id={`tab-${t.name}`} style={{ flex: 1 }}>
+                  <PlatformPressable {...props} />
+                </TutorialTarget>
+              ),
+            }),
           }}
         />
       ))}
     </Tabs>
+    {/* Tutorial de bienvenida para clientes (la primera vez, o desde «Ver tutorial de nuevo») */}
+    <TutorialOverlay user={user} goHome={goHome} />
+    </View>
   );
 }

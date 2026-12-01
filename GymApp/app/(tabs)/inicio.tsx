@@ -13,6 +13,7 @@ import {
 import { getMe, getMyAssignments } from '../../services/api';
 import { stateOf } from '../../services/workoutState';
 import { ProfileButton } from '../../components/ProfileMenu';
+import { TutorialTarget } from '../../components/Tutorial';
 import { Colors, Fonts } from '../../constants/colors';
 import {
   Avatar, Card, IconBox, Pill, PillButton, ProgressRing, Screen, SectionTitle, firstName, greeting, useWide,
@@ -90,6 +91,7 @@ export default function HomeScreen() {
   const monthDone = assignments.filter(a => stateOf(a) === 'completed').length;
 
   const weekCard = (
+    <TutorialTarget id="inicio-semana">
     <Card>
       <SectionTitle
         title="Tu semana"
@@ -113,6 +115,7 @@ export default function HomeScreen() {
         />
       )}
     </Card>
+    </TutorialTarget>
   );
 
   const nextCard = (
@@ -195,7 +198,7 @@ export default function HomeScreen() {
             <Image source={require('../../assets/images/logotipo.webp')} style={{ width: 28, height: 28 }} resizeMode="contain" />
             <Text style={s.brand}>Red de Vida</Text>
           </View>
-          <ProfileButton user={user} size={42} />
+          <TutorialTarget id="profile"><ProfileButton user={user} size={42} /></TutorialTarget>
         </View>
         <Text style={s.hello}>{greeting()}, {firstName(user?.name) || 'atleta'}</Text>
         <Text style={s.helloSub}>Sigue cuidando de ti,{'\n'}tu salud es tu mayor fuerza.</Text>
