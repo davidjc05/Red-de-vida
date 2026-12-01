@@ -66,12 +66,15 @@ function TrainerInbox() {
   const params = useLocalSearchParams<{ client?: string }>();
   const [rows, setRows] = useState<ChatConversation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [openId, setOpenId] = useState<number | null>(null);
   const [focused, setFocused] = useState(true);
 
   const load = useCallback(async () => {
-    try { setRows(await getConversations()); } catch { /* se reintenta en el siguiente turno */ }
+    // Si falla (servidor dormido o aún sin actualizar), se dice; antes parecía que no había clientes
+    try { setRows(await getConversations()); setLoadError(null); }
+    catch (e: any) { setLoadError(e?.message || 'No se pudo conectar con el servidor'); }
     finally { setLoading(false); }
   }, []);
 
@@ -118,6 +121,17 @@ function TrainerInbox() {
       </View>
       {loading ? (
         <ActivityIndicator color={Colors.ink} style={{ marginTop: 30 }} />
+      ) : loadError && rows.length === 0 ? (
+        <View style={{ alignItems: 'center', gap: 12, marginTop: 30, paddingHorizontal: 16 }}>
+          <Text style={[st.sub, { textAlign: 'center' }]}>
+            {loadError === 'Not Found'
+              ? 'El servidor todavía no tiene el chat. Render tarda unos minutos en actualizarse: vuelve a intentarlo en un rato.'
+              : `No se pudo cargar el chat: ${loadError}`}
+          </Text>
+          <TouchableOpacity onPress={() => { setLoading(true); load(); }} accessibilityRole="button" style={st.retry}>
+            <Text style={st.retryText}>Reintentar</Text>
+          </TouchableOpacity>
+        </View>
       ) : (
         <ScrollView contentContainerStyle={[{ paddingBottom: 24 }, !wide && { paddingHorizontal: 16 }]} keyboardShouldPersistTaps="handled">
           {shown.length === 0 && (
@@ -216,5 +230,7 @@ const st = StyleSheet.create({
     flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 22,
     borderWidth: 1.5, borderStyle: 'dashed', borderColor: Colors.border,
   },
+  retry: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 999, backgroundColor: Colors.primary },
+  retryText: { fontSize: 14, fontFamily: Fonts.bold, color: Colors.ink },
   placeholderTitle: { fontSize: 17, fontFamily: Fonts.bold, color: Colors.ink, marginTop: 6 },
 });
