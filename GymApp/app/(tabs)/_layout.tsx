@@ -6,6 +6,7 @@ import { Colors, Fonts } from '../../constants/colors';
 import { getChatUnread, getMe, getToken, setOnUnauthorized } from '../../services/api';
 import { Avatar, useWide } from '../../components/ui/kit';
 import { onChatChanged, usePolling } from '../../components/ChatThread';
+import { ProfileButton } from '../../components/ProfileMenu';
 
 import {
   House,
@@ -18,6 +19,7 @@ import {
   Users,
   LibraryBig,
   MessageCircle,
+  ChevronUp,
 } from 'lucide-react-native';
 
 type IconT = React.ComponentType<{ size?: number; color?: string }>;
@@ -36,15 +38,20 @@ const TABS: { name: string; title: string; Icon: IconT }[] = [
   { name: 'profile', title: 'Perfil', Icon: User },
 ];
 
-// Qué pestañas se ven según quién entra. Rutinas y Ejercicios están juntas en "Librería"
+// Qué pestañas se ven según quién entra. "Perfil" ya no es pestaña: se abre tocando tu foto
+// (arriba en Inicio / Clientes, o abajo en el menú lateral del ordenador).
+// Rutinas y Ejercicios están juntas en "Librería"
 // (sus pantallas siguen existiendo, pero se abren desde allí).
 // Actividad: la entrenadora la tiene siempre como pestaña (ve las carreras y paseos de sus clientes).
 // Los clientes la abren desde Inicio, y solo en el móvil (en la web no tiene sentido sin GPS).
 function visibleTabs(isAdmin: boolean) {
   return isAdmin
-    ? ['clients', 'calendar', 'library', 'activity', 'chat', 'profile']
-    : ['inicio', 'calendar', 'progress', 'library', 'chat', 'profile'];
+    ? ['clients', 'calendar', 'library', 'activity', 'chat']
+    : ['inicio', 'calendar', 'progress', 'library', 'chat'];
 }
+
+// Sin botón en la barra, pero se pueden abrir desde un acceso directo
+const OPEN_FROM_SHORTCUT = ['profile', 'activity'];
 
 // Icono de pestaña: la activa lleva una pastilla lima detrás
 function TabIcon({ Icon, color, focused }: { Icon: IconT; color: string; focused: boolean }) {
@@ -101,16 +108,20 @@ function Sidebar({ state, emitter, navigateToTab, names, user, badges }: BottomT
         );
       })}
       <View style={{ flex: 1 }} />
+      {/* Tu foto y nombre: al tocarlos se abre el panel de perfil */}
       {user && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 18, backgroundColor: Colors.primaryLight }}>
-          <Avatar name={user.name} size={38} uri={user.avatar} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontSize: 14, fontFamily: Fonts.bold, color: Colors.ink }} numberOfLines={1}>{user.name}</Text>
-            <Text style={{ fontSize: 12, fontFamily: Fonts.regular, color: Colors.textSecondary }}>
-              {user.role === 'admin' ? 'Entrenadora' : 'Cliente'}
-            </Text>
+        <ProfileButton user={user} anchor="bottom-left">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 18, backgroundColor: current === 'profile' ? Colors.primary : Colors.primaryLight }}>
+            <Avatar name={user.name} size={38} uri={user.avatar} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ fontSize: 14, fontFamily: Fonts.bold, color: Colors.ink }} numberOfLines={1}>{user.name}</Text>
+              <Text style={{ fontSize: 12, fontFamily: Fonts.regular, color: Colors.textSecondary }}>
+                {user.role === 'admin' ? 'Entrenadora' : 'Cliente'} · Ver perfil
+              </Text>
+            </View>
+            <ChevronUp size={18} color={Colors.textSecondary} />
           </View>
-        </View>
+        </ProfileButton>
       )}
     </View>
   );
@@ -176,7 +187,7 @@ export default function TabsLayout() {
           paddingBottom: 12,
         },
 
-        // Seis pestañas en el móvil: letra un poco más pequeña para que "Calendario" quepa entero
+        // Cinco pestañas en el móvil: letra un poco más pequeña para que "Calendario" quepa entero
         tabBarLabelStyle: {
           fontSize: 10.5,
           letterSpacing: -0.2,
@@ -195,8 +206,12 @@ export default function TabsLayout() {
           name={t.name}
           options={{
             title: t.title,
-            // las pestañas que no tocan se ocultan de la barra, pero se pueden abrir desde accesos directos
-            href: names.includes(t.name) ? undefined : null,
+            // Las pestañas que no tocan se ocultan de la barra. Ojo: con "href: null" la pantalla queda
+            // bloqueada (si se abre, te devuelve al inicio). Perfil y Actividad se abren desde accesos
+            // directos (tu foto / Inicio), así que solo se les quita el botón de la barra.
+            ...(names.includes(t.name) ? {}
+              : OPEN_FROM_SHORTCUT.includes(t.name) ? { tabBarButton: () => null, tabBarItemStyle: { display: 'none' as const } }
+              : { href: null }),
             tabBarBadge: t.name === 'chat' && unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
             tabBarBadgeStyle: { backgroundColor: Colors.ink, color: Colors.white, fontFamily: Fonts.bold, fontSize: 11 },
             tabBarIcon: ({ color, focused }) => (

@@ -8,7 +8,7 @@ import { useColorScheme } from '../../hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import {
-  Bell, Moon, Lock, Download, Info, Camera, LogOut, ChevronRight, Pencil,
+  Bell, Moon, Lock, Download, Info, Camera, LogOut, ChevronRight, ChevronLeft, Pencil,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Colors, CardShadow } from '../../constants/colors';
@@ -427,8 +427,17 @@ export default function ProfileScreen() {
         {/* ════════════════════════════
             TÍTULO + IDENTIDAD
         ════════════════════════════ */}
-        <View style={s.titleRow}>
-          <Text style={[s.pageTitle, { color: C.text }]}>Perfil</Text>
+        {/* Ya no es pestaña: se llega desde tu foto, así que lleva botón para volver */}
+        <View style={[s.titleRow, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+          <TouchableOpacity
+            onPress={() => router.navigate(isAdmin ? '/(tabs)/clients' : '/(tabs)/inicio')}
+            style={[s.backBtn, { backgroundColor: C.surface }]}
+            accessibilityRole="button"
+            accessibilityLabel="Volver"
+          >
+            <ChevronLeft size={20} color={C.text} />
+          </TouchableOpacity>
+          <Text style={[s.pageTitle, { color: C.text, fontSize: 26 }]}>Mis datos y ajustes</Text>
         </View>
 
         <View style={s.hero}>
@@ -613,6 +622,7 @@ const s = StyleSheet.create({
 
   // Título + identidad
   titleRow: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16 },
+  backBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', ...CardShadow },
   pageTitle: { fontSize: 30, lineHeight: 32, fontFamily: FC },
 
   // Cabecera centrada: foto con anillo lima, nombre y etiqueta

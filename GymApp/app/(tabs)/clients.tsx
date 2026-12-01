@@ -20,6 +20,7 @@ import {
   Avatar, BarChart, Card, Header, IconBox, Pill, PillButton, Screen, SectionTitle, Tone,
   firstName, greeting, useWide,
 } from '../../components/ui/kit';
+import { ProfileButton } from '../../components/ProfileMenu';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -325,7 +326,7 @@ export default function ClientsScreen() {
         eyebrow={`${greeting()}, ${firstName(me?.name) || 'entrenadora'}`}
         title={wide ? 'Panel de clientes' : 'Tus clientes'}
         subtitle={dateText.charAt(0).toUpperCase() + dateText.slice(1) + ` · ${data.todayList.length} entrenos hoy`}
-        right={<Avatar name={me?.name} size={44} uri={me?.avatar} />}
+        right={<ProfileButton user={me} size={44} />}
       />
       {kpis}
       {wide ? (

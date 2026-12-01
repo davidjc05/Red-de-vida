@@ -12,6 +12,7 @@ import {
 } from 'lucide-react-native';
 import { getMe, getMyAssignments } from '../../services/api';
 import { stateOf } from '../../services/workoutState';
+import { ProfileButton } from '../../components/ProfileMenu';
 import { Colors, Fonts } from '../../constants/colors';
 import {
   Avatar, Card, IconBox, Pill, PillButton, ProgressRing, Screen, SectionTitle, firstName, greeting, useWide,
@@ -196,7 +197,7 @@ export default function HomeScreen() {
             <Image source={require('../../assets/images/logotipo.webp')} style={{ width: 28, height: 28 }} resizeMode="contain" />
             <Text style={s.brand}>Red de Vida</Text>
           </View>
-          <Avatar name={user?.name} size={42} uri={user?.avatar} />
+          <ProfileButton user={user} size={42} />
         </View>
         <Text style={s.hello}>{greeting()}, {firstName(user?.name) || 'atleta'}</Text>
         <Text style={s.helloSub}>Sigue cuidando de ti,{'\n'}tu salud es tu mayor fuerza.</Text>
