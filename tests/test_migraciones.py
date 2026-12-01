@@ -164,3 +164,34 @@ def test_la_migracion_base_no_se_puede_deshacer(motor):
     # Las tablas de la base siguen ahí. (messages es de la migración 0004, cuyo paso atrás sí la
     # quita antes de llegar a la 0001, y SQLite no puede deshacer ese paso.)
     assert set(inspect(motor).get_table_names()) >= TABLAS - {"messages"}
+
+
+
+@pytest.mark.parametrize("con_datos", [True, False])
+def test_tabla_messages_del_chat_antiguo(motor, con_datos):
+    """Supabase tenía una tabla "messages" de un chat antiguo (mayo de 2026) con otras columnas.
+    La 0004 no la tocaba y el chat nuevo fallaba. Con datos se guarda aparte; vacía se borra."""
+    run_migrations(motor, revision="0003")
+    with motor.begin() as c:
+        c.execute(text("CREATE TABLE conversations (id INTEGER PRIMARY KEY, trainer_id INTEGER NOT NULL REFERENCES users(id),"
+                       " client_id INTEGER NOT NULL REFERENCES users(id), created_at TIMESTAMP)"))
+        c.execute(text("CREATE TABLE messages (id INTEGER PRIMARY KEY, conversation_id INTEGER NOT NULL REFERENCES conversations(id),"
+                       " sender_id INTEGER NOT NULL REFERENCES users(id), text TEXT NOT NULL, created_at TIMESTAMP, read BOOLEAN)"))
+        c.execute(text("CREATE INDEX ix_messages_id ON messages (id)"))
+        if con_datos:
+            c.execute(text("INSERT INTO users (id, name, email, hashed_password, role) VALUES (1, 'Ana', 'ana@x.com', 'h', 'admin')"))
+            c.execute(text("INSERT INTO conversations (id, trainer_id, client_id) VALUES (1, 1, 1)"))
+            c.execute(text("INSERT INTO messages (id, conversation_id, sender_id, text) VALUES (1, 1, 1, 'hola')"))
+
+    run_migrations(motor)   # 0004 la deja pasar (como pasó en Render) y 0005 la arregla
+    run_migrations(motor)   # repetir no cambia nada
+
+    cols = {col["name"] for col in inspect(motor).get_columns("messages")}
+    assert {"client_id", "sender_id", "body", "created_at", "read_at"} <= cols and "conversation_id" not in cols
+    assert ("messages_antiguos" in inspect(motor).get_table_names()) == con_datos
+    if con_datos:
+        with motor.connect() as c:
+            assert c.execute(text("SELECT text FROM messages_antiguos")).scalar() == "hola"
+    with motor.begin() as c:   # la tabla nueva funciona
+        c.execute(text("INSERT INTO users (id, name, email, hashed_password, role) VALUES (2, 'Luis', 'luis@x.com', 'h', 'user')"))
+        c.execute(text("INSERT INTO messages (client_id, sender_id, body, created_at) VALUES (2, 2, 'hola', '2026-12-01 10:00:00')"))
