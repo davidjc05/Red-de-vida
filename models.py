@@ -285,3 +285,20 @@ class NotificationLog(Base):
     user_id    = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     day        = Column(Date, nullable=False)
     created_at = Column(DateTime, default=utcnow)
+
+
+# ─────────────────────────────────────────
+# CHAT entre cada cliente y la entrenadora
+# ─────────────────────────────────────────
+# Cada cliente tiene una única conversación (client_id) con la entrenadora. sender_id dice quién
+# escribió cada mensaje. read_at se rellena cuando lo abre la otra persona.
+
+class Message(Base):
+    __tablename__ = "messages"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    client_id  = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    sender_id  = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    body       = Column(Text, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    read_at    = Column(DateTime, nullable=True)

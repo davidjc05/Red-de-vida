@@ -8,7 +8,7 @@ import {
   TouchableOpacity, View,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Activity, CalendarDays, ChevronRight, Clock, Dumbbell, FileText, Search, UserPlus, Users, X } from 'lucide-react-native';
+import { Activity, CalendarDays, ChevronRight, Clock, Dumbbell, FileText, MessageCircle, Search, UserPlus, Users, X } from 'lucide-react-native';
 import { getClientAssignments, getMe, getUsers, setUserStatus } from '../../services/api';
 import { confirmAction, notify } from '../../services/ui';
 import { Colors, Fonts } from '../../constants/colors';
@@ -392,6 +392,15 @@ export default function ClientsScreen() {
                         </View>
                       ))}
                     </Card>
+
+                    {detail.status !== 'pending' && (
+                      <PillButton
+                        variant="ghost"
+                        label="Enviar mensaje"
+                        icon={<MessageCircle size={17} color={Colors.ink} />}
+                        onPress={() => { const id = detail.id; setDetail(null); router.push({ pathname: '/(tabs)/chat', params: { client: String(id) } }); }}
+                      />
+                    )}
 
                     {detail.status === 'active' && (
                       <PillButton

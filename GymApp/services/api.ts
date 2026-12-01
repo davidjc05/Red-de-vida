@@ -637,3 +637,46 @@ export async function getMyWorkoutLogs() {
   if (!res.ok) throw new Error(data.detail || 'Error al cargar logs');
   return data;
 }
+// ── CHAT (cliente ↔ entrenadora) ─────────────────────────────
+export type ChatMessage = { id: number; body: string; created_at: string; mine: boolean; read: boolean };
+export type ChatPartner = { id: number | null; name: string; avatar?: string | null; status?: string };
+export type ChatConversation = {
+  client_id: number; name: string; avatar?: string | null; status: string; unread: number;
+  last_message: { body: string; created_at: string; mine: boolean } | null;
+};
+
+async function chatRequest(path: string, init: RequestInit | undefined, fallback: string) {
+  const res = await authFetch(path, init);
+  let data: any = {};
+  try { data = await res.json(); } catch {}
+  if (!res.ok) throw new Error(detailToText(data.detail, fallback));
+  return data;
+}
+
+// Mensajes sin leer (para el globo de la pestaña Chat)
+export async function getChatUnread(): Promise<number> {
+  const data = await chatRequest('/chat/unread', undefined, 'No se pudo comprobar el chat');
+  return Number(data?.unread ?? 0);
+}
+
+// Solo la entrenadora: una fila por cliente con su último mensaje y los sin leer
+export const getConversations = (): Promise<ChatConversation[]> =>
+  chatRequest('/chat/conversations', undefined, 'No se pudieron cargar las conversaciones');
+
+// Mensajes de una conversación. El cliente no pasa clientId (solo tiene la suya).
+// Con afterId llegan solo los nuevos.
+export function getChatMessages(clientId?: number | null, afterId = 0): Promise<{
+  partner: ChatPartner; messages: ChatMessage[]; read_until: number;
+}> {
+  const q = new URLSearchParams();
+  if (clientId) q.set('client_id', String(clientId));
+  if (afterId) q.set('after_id', String(afterId));
+  const qs = q.toString();
+  return chatRequest(`/chat/messages${qs ? `?${qs}` : ''}`, undefined, 'No se pudieron cargar los mensajes');
+}
+
+export const sendChatMessage = (body: string, clientId?: number | null): Promise<ChatMessage> =>
+  chatRequest('/chat/messages', {
+    method: 'POST',
+    body: JSON.stringify(clientId ? { body, client_id: clientId } : { body }),
+  }, 'No se pudo enviar el mensaje');

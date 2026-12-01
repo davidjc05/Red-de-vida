@@ -3,8 +3,9 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 import React, { useEffect, useState } from 'react';
 import { Image, Platform, Text, TouchableOpacity, View } from 'react-native';
 import { Colors, Fonts } from '../../constants/colors';
-import { getMe, getToken, setOnUnauthorized } from '../../services/api';
+import { getChatUnread, getMe, getToken, setOnUnauthorized } from '../../services/api';
 import { Avatar, useWide } from '../../components/ui/kit';
+import { onChatChanged, usePolling } from '../../components/ChatThread';
 
 import {
   House,
@@ -16,6 +17,7 @@ import {
   BarChart3,
   Users,
   LibraryBig,
+  MessageCircle,
 } from 'lucide-react-native';
 
 type IconT = React.ComponentType<{ size?: number; color?: string }>;
@@ -30,6 +32,7 @@ const TABS: { name: string; title: string; Icon: IconT }[] = [
   { name: 'routines', title: 'Rutinas', Icon: Repeat },
   { name: 'exercises', title: 'Ejercicios', Icon: Dumbbell },
   { name: 'activity', title: 'Actividad', Icon: Activity },
+  { name: 'chat', title: 'Chat', Icon: MessageCircle },
   { name: 'profile', title: 'Perfil', Icon: User },
 ];
 
@@ -39,8 +42,8 @@ const TABS: { name: string; title: string; Icon: IconT }[] = [
 // Los clientes la abren desde Inicio, y solo en el móvil (en la web no tiene sentido sin GPS).
 function visibleTabs(isAdmin: boolean) {
   return isAdmin
-    ? ['clients', 'calendar', 'library', 'activity', 'profile']
-    : ['inicio', 'calendar', 'progress', 'library', 'profile'];
+    ? ['clients', 'calendar', 'library', 'activity', 'chat', 'profile']
+    : ['inicio', 'calendar', 'progress', 'library', 'chat', 'profile'];
 }
 
 // Icono de pestaña: la activa lleva una pastilla lima detrás
@@ -56,7 +59,7 @@ function TabIcon({ Icon, color, focused }: { Icon: IconT; color: string; focused
 }
 
 // Menú lateral para el ordenador (en vez de la barra de abajo)
-function Sidebar({ state, emitter, navigateToTab, names, user }: BottomTabBarProps & { names: string[]; user: any }) {
+function Sidebar({ state, emitter, navigateToTab, names, user, badges }: BottomTabBarProps & { names: string[]; user: any; badges: Record<string, number> }) {
   const current = state.routes[state.index]?.name;
   return (
     <View style={{
@@ -88,7 +91,12 @@ function Sidebar({ state, emitter, navigateToTab, names, user }: BottomTabBarPro
             }}
           >
             <tab.Icon size={19} color={on ? Colors.ink : '#6B6E66'} />
-            <Text style={{ fontSize: 15, fontFamily: on ? Fonts.bold : Fonts.semibold, color: on ? Colors.ink : '#4A4D45' }}>{tab.title}</Text>
+            <Text style={{ flex: 1, fontSize: 15, fontFamily: on ? Fonts.bold : Fonts.semibold, color: on ? Colors.ink : '#4A4D45' }}>{tab.title}</Text>
+            {!!badges[name] && (
+              <View style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? Colors.ink : Colors.primary }}>
+                <Text style={{ fontSize: 12, fontFamily: Fonts.extrabold, color: on ? Colors.white : Colors.ink }}>{badges[name] > 99 ? '99+' : badges[name]}</Text>
+              </View>
+            )}
           </TouchableOpacity>
         );
       })}
@@ -114,6 +122,13 @@ export default function TabsLayout() {
   const [user, setUser] = useState<any | null>(null);
   const [ready, setReady] = useState(false);
   const [loggedOut, setLoggedOut] = useState(false);
+  const [unread, setUnread] = useState(0);
+
+  // Globo de la pestaña Chat: mensajes sin leer (se comprueba cada 20 s con la app a la vista)
+  const checkUnread = () => { getChatUnread().then(setUnread).catch(() => {}); };
+  useEffect(() => { if (user) checkUnread(); }, [user]);
+  useEffect(() => onChatChanged(checkUnread), []);  // al leer o enviar en el chat, se actualiza ya
+  usePolling(checkUnread, 20000, !!user);
 
   // Si con la app abierta alguna petición recibe un 401, se vuelve al login
   useEffect(() => {
@@ -142,7 +157,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      tabBar={wide ? props => <Sidebar {...props} names={names} user={user} /> : undefined}
+      tabBar={wide ? props => <Sidebar {...props} names={names} user={user} badges={{ chat: unread }} /> : undefined}
       screenOptions={{
         headerShown: false,
         tabBarPosition: wide ? 'left' : 'bottom',
@@ -161,11 +176,17 @@ export default function TabsLayout() {
           paddingBottom: 12,
         },
 
+        // Seis pestañas en el móvil: letra un poco más pequeña para que "Calendario" quepa entero
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 10.5,
+          letterSpacing: -0.2,
           fontFamily: Fonts.semibold,
           marginTop: 2,
         },
+      }}
+      screenListeners={{
+        // Al cambiar de pestaña se actualiza el globo (p. ej. al salir del chat, ya leído)
+        state: () => { if (user) checkUnread(); },
       }}
     >
       {TABS.map(t => (
@@ -176,6 +197,8 @@ export default function TabsLayout() {
             title: t.title,
             // las pestañas que no tocan se ocultan de la barra, pero se pueden abrir desde accesos directos
             href: names.includes(t.name) ? undefined : null,
+            tabBarBadge: t.name === 'chat' && unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
+            tabBarBadgeStyle: { backgroundColor: Colors.ink, color: Colors.white, fontFamily: Fonts.bold, fontSize: 11 },
             tabBarIcon: ({ color, focused }) => (
               <TabIcon Icon={t.Icon} color={String(color)} focused={focused} />
             ),

@@ -2,7 +2,7 @@
 from sqlalchemy.orm import Session
 
 from models import (
-    Activity, Assignment, EmailCode, FormSend, NotificationLog, Routine, User, WorkoutLog,
+    Activity, Assignment, EmailCode, FormSend, Message, NotificationLog, Routine, User, WorkoutLog,
 )
 
 
@@ -17,7 +17,7 @@ def _delete_assignments(db: Session, assignment_ids: list) -> None:
 
 def erase_client(db: Session, user: User) -> None:
     """Borra al usuario y todo lo suyo: asignaciones, registros de entreno, actividad,
-    formularios recibidos y códigos de email. No sirve para cuentas de entrenador."""
+    formularios recibidos, mensajes del chat y códigos de email. No sirve para cuentas de entrenador."""
     uid = user.id
 
     mine = [
@@ -36,6 +36,7 @@ def erase_client(db: Session, user: User) -> None:
 
     db.query(Activity).filter(Activity.user_id == uid).delete(synchronize_session=False)
     db.query(FormSend).filter(FormSend.user_id == uid).delete(synchronize_session=False)
+    db.query(Message).filter((Message.client_id == uid) | (Message.sender_id == uid)).delete(synchronize_session=False)
     db.query(NotificationLog).filter(NotificationLog.user_id == uid).delete(synchronize_session=False)
     db.query(EmailCode).filter(EmailCode.email == user.email).delete(synchronize_session=False)
 

@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 from database import engine, run_migrations
 import reminders
-from routes import assignments, users, exercises, routines, auth, activities, forms, tracking
+from routes import assignments, users, exercises, routines, auth, activities, forms, tracking, chat
 from fastapi.middleware.cors import CORSMiddleware
 # Lleva la base de datos a la última versión (crea las tablas si no existen, aplica migraciones)
 run_migrations()
@@ -61,6 +61,7 @@ app.include_router(assignments.router)
 app.include_router(activities.router)
 app.include_router(forms.router)
 app.include_router(tracking.router)
+app.include_router(chat.router)
 
 
 # HEAD también: algunos monitores (UptimeRobot, Render) comprueban con HEAD en vez de GET
