@@ -90,7 +90,7 @@ def test_solo_admin_email_se_crea_como_entrenadora(client):
 def test_sesiones_de_clientes_por_rango_de_fechas(client):
     admin = _admin(client)
     uid, _ = _cliente(client, admin, "rango@test.com")
-    a, _, _ = _entreno(client, admin, uid, nombre="Rango")   # fecha 2026-11-18
+    a, _, _ = _entreno(client, admin, uid, nombre="Rango", dia="2026-11-18")
     ids = lambda q: {x["id"] for x in client.get(f"/assignments/clients{q}", headers=admin).json()}
     assert a in ids("")
     assert a in ids("?start=2026-11-01&end=2026-11-30")

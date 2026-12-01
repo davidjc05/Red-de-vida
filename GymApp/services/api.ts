@@ -291,6 +291,10 @@ export type HistoryWorkout = {
   date: string;
   routine_name: string;
   status: 'pending' | 'confirmed' | 'declined' | string;
+  // calculado por el servidor: today | upcoming | completed | partial | missed | declined
+  state?: 'today' | 'upcoming' | 'completed' | 'partial' | 'missed' | 'declined';
+  sets_done?: number;
+  sets_total?: number;
   note: string | null;
   confirmed_at: string | null;
   exercises: HistoryExercise[];

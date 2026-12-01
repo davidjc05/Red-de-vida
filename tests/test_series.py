@@ -3,6 +3,7 @@
 
 from database import SessionLocal
 from models import WorkoutLog
+from timeutil import today_es
 from tests.test_seguridad import _admin, _headers, _register
 
 
@@ -12,7 +13,7 @@ def _cliente(c, admin, email):
     return uid, _headers(c, email)
 
 
-def _entreno(c, admin, uid, nombre="Pierna"):
+def _entreno(c, admin, uid, nombre="Pierna", dia=None):
     """Crea 2 ejercicios, una rutina con ellos y la asigna al cliente. Devuelve (asignación, ej1, ej2)."""
     e1 = c.post("/exercises", json={"name": f"Sentadilla {nombre}", "muscle_group": "Pierna"}, headers=admin).json()["id"]
     e2 = c.post("/exercises", json={"name": f"Prensa {nombre}", "muscle_group": "Pierna"}, headers=admin).json()["id"]
@@ -23,8 +24,8 @@ def _entreno(c, admin, uid, nombre="Pierna"):
             {"exerciseId": e1, "sets": 3, "reps": 10}, {"exerciseId": e2, "sets": 3, "reps": 12}]}]},
         headers=admin,
     )
-    a = c.post("/assignments/", json={"routine_id": rt, "assigned_to_ids": [uid], "date": "2026-11-18"}, headers=admin).json()[0]["id"]
-    c.patch(f"/assignments/{a}/confirm", json={"status": "confirmed"}, headers=_cli_headers(c, uid, admin))
+    # los pesos solo se pueden apuntar el mismo día del entreno: se asigna para hoy
+    a = c.post("/assignments/", json={"routine_id": rt, "assigned_to_ids": [uid], "date": str(dia or today_es())}, headers=admin).json()[0]["id"]
     return a, e1, e2
 
 
@@ -46,7 +47,7 @@ def test_guardar_varias_series_y_verlas(client):
     r = client.post("/assignments/log/sets", json={
         "assignment_id": a, "exercise_id": e1,
         "sets": [{"kg": 60, "reps": 10}, {"kg": 62.5, "reps": 8}, {"kg": 65, "reps": 6}]}, headers=cli)
-    assert r.status_code == 200 and r.json() == {"ok": True, "sets": 3}
+    assert r.status_code == 200 and r.json()["ok"] and r.json()["sets"] == 3
     assert _mis_series(client, cli, a, e1) == [(1, 60, 10), (2, 62.5, 8), (3, 65, 6)]
 
     # la entrenadora ve cada serie, y kg/reps (compatibilidad) = la serie más pesada

@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from tests.test_seguridad import _admin, _headers, _register
+from timeutil import today_es
 
 
 def _client(c, admin, email):
@@ -19,22 +22,22 @@ def test_historial_de_entrenos_con_pesos(client):
             {"exerciseId": sent, "sets": 4, "reps": 8}, {"exerciseId": press, "sets": 3, "reps": 10}]}]},
         headers=admin,
     )
-    old = client.post("/assignments/", json={"routine_id": rt, "assigned_to_ids": [uid], "date": "2026-11-10"}, headers=admin).json()[0]["id"]
-    new = client.post("/assignments/", json={"routine_id": rt, "assigned_to_ids": [uid], "date": "2026-11-18"}, headers=admin).json()[0]["id"]
+    hoy, antes = today_es(), today_es() - timedelta(days=8)
+    old = client.post("/assignments/", json={"routine_id": rt, "assigned_to_ids": [uid], "date": str(antes)}, headers=admin).json()[0]["id"]
+    new = client.post("/assignments/", json={"routine_id": rt, "assigned_to_ids": [uid], "date": str(hoy)}, headers=admin).json()[0]["id"]
     client.post("/assignments/log", json={"assignment_id": new, "exercise_id": sent, "kg": 60, "reps": 8}, headers=cli)
-    client.patch(f"/assignments/{new}/confirm", json={"status": "confirmed"}, headers=cli)
 
     r = client.get(f"/tracking/client/{uid}", headers=admin)
     assert r.status_code == 200
     d = r.json()
-    assert d["client"]["name"] and [w["date"] for w in d["workouts"]] == ["2026-11-18", "2026-11-10"]  # más reciente primero
+    assert d["client"]["name"] and [w["date"] for w in d["workouts"]] == [str(hoy), str(antes)]  # más reciente primero
     w = d["workouts"][0]
-    assert w["routine_name"] == "Pierna y pecho" and w["status"] == "confirmed"
+    assert w["routine_name"] == "Pierna y pecho" and w["state"] == "today" and (w["sets_done"], w["sets_total"]) == (1, 7)
     sq, pb = w["exercises"]
     assert sq["name"] == "Sentadilla" and (sq["planned_sets"], sq["planned_reps"]) == (4, 8)
     assert sq["logged"] and (sq["kg"], sq["reps"]) == (60, 8)
     assert pb["name"] == "Press banca" and not pb["logged"] and pb["kg"] is None  # planificado pero sin registrar
-    assert d["workouts"][1]["status"] == "pending" and not any(e["logged"] for e in d["workouts"][1]["exercises"])
+    assert d["workouts"][1]["state"] == "missed" and not any(e["logged"] for e in d["workouts"][1]["exercises"])
     assert old  # la asignación antigua existe
 
 

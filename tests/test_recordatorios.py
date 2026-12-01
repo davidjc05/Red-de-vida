@@ -60,6 +60,13 @@ def test_recordatorio_de_rutina_de_hoy_una_sola_vez(client, db):
     assert len(out.to("hoy@rec.com")) == 1
 
 
+def _completar(assignment_id):
+    """Entreno hecho (en la app queda así al apuntar todas las series)."""
+    s = SessionLocal()
+    s.query(Assignment).filter(Assignment.id == assignment_id).update({"status": "confirmed", "confirmed_at": datetime.now()})
+    s.commit(); s.close()
+
+
 def test_no_avisa_si_ya_esta_hecha_o_es_otro_dia_o_lo_desactivo(client, db):
     admin = _admin(client)
     done = _client(client, admin, "hecha@rec.com")
@@ -67,7 +74,7 @@ def test_no_avisa_si_ya_esta_hecha_o_es_otro_dia_o_lo_desactivo(client, db):
     off = _client(client, admin, "off@rec.com")
     rt = _routine(client, admin, "R")
     a = _assign(client, admin, done, rt, TODAY)
-    client.patch(f"/assignments/{a}/confirm", json={"status": "confirmed"}, headers=_headers(client, "hecha@rec.com"))
+    _completar(a)
     _assign(client, admin, other, rt, TODAY + timedelta(days=1))
     _assign(client, admin, off, rt, TODAY)
     assert client.patch("/auth/me", json={"email_reminders": False}, headers=_headers(client, "off@rec.com")).json()["email_reminders"] is False
@@ -99,7 +106,7 @@ def test_aviso_a_la_entrenadora_de_clientes_inactivos(client, db):
     rt = _routine(client, admin, "R")
     _assign(client, admin, idle, rt, TODAY - timedelta(days=5))     # 5 días con rutina y sin entrenar
     a = _assign(client, admin, active, rt, TODAY - timedelta(days=5))
-    client.patch(f"/assignments/{a}/confirm", json={"status": "confirmed"}, headers=_headers(client, "activo@rec.com"))
+    _completar(a)
     # el "último entreno" de activo es ahora (confirmed_at); lo adelantamos para simular 1 día
     s = SessionLocal()
     s.query(Assignment).filter(Assignment.id == a).update({"confirmed_at": datetime.combine(TODAY - timedelta(days=1), datetime.min.time())})

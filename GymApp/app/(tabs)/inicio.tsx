@@ -11,6 +11,7 @@ import {
   Activity, BarChart3, CalendarDays, ChevronRight, Dumbbell, Footprints, Play, Trophy,
 } from 'lucide-react-native';
 import { getMe, getMyAssignments } from '../../services/api';
+import { stateOf } from '../../services/workoutState';
 import { Colors, Fonts } from '../../constants/colors';
 import {
   Avatar, Card, IconBox, Pill, PillButton, ProgressRing, Screen, SectionTitle, firstName, greeting, useWide,
@@ -75,16 +76,17 @@ export default function HomeScreen() {
   const monday = new Date(); monday.setHours(0, 0, 0, 0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
   const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
   const inWeek = assignments.filter(a => { const d = String(a.date).slice(0, 10); return d >= ymd(monday) && d <= ymd(sunday); });
-  const weekDone = inWeek.filter(a => a.status === 'confirmed').length;
+  const weekDone = inWeek.filter(a => stateOf(a) === 'completed').length;
   const weekPct = inWeek.length ? (weekDone / inWeek.length) * 100 : 0;
 
   const todayList = assignments.filter(a => String(a.date).slice(0, 10) === todayS);
-  const todayOpen = todayList.find(a => a.status !== 'confirmed' && a.status !== 'declined');
-  const todayDone = todayList.length > 0 && todayList.every(a => a.status === 'confirmed');
+  // solo se puede registrar el entreno el mismo día (y mientras no esté completado)
+  const todayOpen = todayList.find(a => stateOf(a) === 'today');
+  const todayDone = todayList.some(a => stateOf(a) === 'completed') && !todayOpen;
   const next = assignments
-    .filter(a => String(a.date).slice(0, 10) >= todayS && a.status === 'pending' && a !== todayOpen)
+    .filter(a => stateOf(a) === 'upcoming')
     .sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
-  const monthDone = assignments.filter(a => a.status === 'confirmed').length;
+  const monthDone = assignments.filter(a => stateOf(a) === 'completed').length;
 
   const weekCard = (
     <Card>
@@ -100,7 +102,7 @@ export default function HomeScreen() {
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={s.weekBig}>{weekDone}<Text style={s.weekBigSub}> / {inWeek.length}</Text></Text>
           <Text style={s.muted}>{inWeek.length === 0 ? 'Sin entrenos esta semana' : 'entrenos hechos esta semana'}</Text>
-          {todayDone && <Pill label="Hoy ya has entrenado" tone="ok" />}
+          {todayDone && <Pill label="Entrenamiento completado" tone="ok" />}
         </View>
       </View>
       {todayOpen && (

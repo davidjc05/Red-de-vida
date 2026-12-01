@@ -4,8 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, selectinload
 
 from database import get_db
-from models import Assignment, Block, Routine, User, WorkoutLog
+from models import Assignment, Block, BlockExercise, Routine, User, WorkoutLog
 from permissions import require_admin
+from entrenos import logged_sets, state_of
+from timeutil import today_es
 
 router = APIRouter(prefix="/tracking", tags=["Seguimiento"])
 
@@ -26,6 +28,7 @@ def client_history(
             selectinload(Assignment.routine)
             .selectinload(Routine.blocks)
             .selectinload(Block.exercises)
+            .selectinload(BlockExercise.exercise)
         )
         .filter(Assignment.assigned_to_id == user_id)
         .order_by(Assignment.date.desc(), Assignment.id.desc())
@@ -59,6 +62,8 @@ def client_history(
             ],
         }
 
+    counts = logged_sets(db, [a.id for a in assignments])
+    today = today_es()
     workouts = []
     for a in assignments:
         mine = dict(logs.get(a.id, {}))
@@ -83,6 +88,7 @@ def client_history(
             "date": a.date.isoformat(),
             "routine_name": a.routine.name if a.routine else "Rutina eliminada",
             "status": a.status or "pending",
+            **state_of(a, counts, today),   # state: completed | missed | partial | today | upcoming | declined
             "note": a.note,
             "confirmed_at": a.confirmed_at.isoformat() if a.confirmed_at else None,
             "exercises": exercises,

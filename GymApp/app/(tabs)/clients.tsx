@@ -11,6 +11,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Activity, CalendarDays, ChevronRight, Clock, Dumbbell, FileText, MessageCircle, Search, UserPlus, Users, X } from 'lucide-react-native';
 import { getClientAssignments, getMe, getUsers, setUserStatus } from '../../services/api';
 import { confirmAction, notify } from '../../services/ui';
+import { STATE_INFO, stateOf } from '../../services/workoutState';
 import { Colors, Fonts } from '../../constants/colors';
 import ClientTracking from '../../components/ClientTracking';
 import { SendFormModal, TrainerForms } from '../../components/FormsPanel';
@@ -84,7 +85,7 @@ export default function ClientsScreen() {
     const todayS = ymd(today); const mondayS = ymd(monday); const sundayS = ymd(sunday);
     const week = sessions.filter(s => { const d = String(s.date).slice(0, 10); return d >= mondayS && d <= sundayS; });
     const perDay = [0, 0, 0, 0, 0, 0, 0];
-    week.forEach(s => { if (s.status === 'confirmed') perDay[(parse(String(s.date)).getDay() + 6) % 7] += 1; });
+    week.forEach(s => { if (stateOf(s) === 'completed') perDay[(parse(String(s.date)).getDay() + 6) % 7] += 1; });
 
     const byClient = new Map<number, { week: any[]; last: number | null }>();
     for (const c of clients) byClient.set(c.id, { week: [], last: null });
@@ -92,7 +93,7 @@ export default function ClientsScreen() {
       const id = s.assigned_to?.id ?? s.assigned_to_id; const e = byClient.get(id); if (!e) continue;
       const d = String(s.date).slice(0, 10);
       if (d >= mondayS && d <= sundayS) e.week.push(s);
-      if (s.status === 'confirmed' && d <= todayS) {
+      if (stateOf(s) === 'completed' && d <= todayS) {
         const ago = Math.round((today.getTime() - parse(d).getTime()) / DAY);
         if (e.last === null || ago < e.last) e.last = ago;
       }
@@ -103,7 +104,7 @@ export default function ClientsScreen() {
     const behind = active.filter(c => { const l = byClient.get(c.id)?.last; return l === null || (l ?? 0) > 2; });
     return {
       todayList: sessions.filter(s => String(s.date).slice(0, 10) === todayS),
-      weekDone: week.filter(s => s.status === 'confirmed').length,
+      weekDone: week.filter(s => stateOf(s) === 'completed').length,
       weekTotal: week.length,
       perDay, byClient, active, pending, behind,
     };
@@ -202,8 +203,10 @@ export default function ClientsScreen() {
       {data.todayList.length === 0 ? (
         <Text style={st.muted}>No hay entrenos asignados para hoy.</Text>
       ) : data.todayList.map((s, i) => {
-        const tone: Tone = s.status === 'confirmed' ? 'ok' : s.status === 'declined' ? 'bad' : 'warn';
-        const label = s.status === 'confirmed' ? 'Hecho' : s.status === 'declined' ? 'No puede' : 'Pendiente';
+        // Hoy: "Completado" cuando apuntó todas las series; si no, "Sin registrar" (x/y series)
+        const stt = stateOf(s);
+        const tone: Tone = STATE_INFO[stt].tone;
+        const label = stt === 'today' ? (s.sets_done ? `${s.sets_done}/${s.sets_total} series` : 'Sin registrar') : STATE_INFO[stt].label;
         return (
           <View key={s.id} style={[st.row, i > 0 && st.rowBorder]}>
             <Avatar name={s.assigned_to?.name} size={36} uri={clients.find(c => c.id === s.assigned_to?.id)?.avatar} />
@@ -277,7 +280,8 @@ export default function ClientsScreen() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <View style={{ flexDirection: 'row', gap: 4 }}>
                     {(wk.length ? wk : [null, null, null]).slice(0, 6).map((s: any, j: number) => (
-                      <View key={j} style={[st.seg, s?.status === 'confirmed' && { backgroundColor: Colors.primary }]} />
+                      <View key={j} style={[st.seg, s && stateOf(s) === 'completed' && { backgroundColor: Colors.primary },
+                        s && (stateOf(s) === 'missed' || stateOf(s) === 'partial') && { backgroundColor: '#FCA5A5' }]} />
                     ))}
                   </View>
                   <Text style={st.rowSub} numberOfLines={1}>{lastLabel(info?.last ?? null)}</Text>

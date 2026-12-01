@@ -1,7 +1,7 @@
 // "Entrenamiento de hoy" paso a paso (clientes): un ejercicio cada vez, se apunta el peso y las
 // repeticiones de cada serie con "Serie hecha", luego hay un descanso con cuenta atrás.
-// Las series se guardan al momento (las mismas que se pueden ver y corregir en el Calendario)
-// y al terminar el entreno queda confirmado.
+// Las series se guardan al momento (las mismas que se pueden ver y corregir en el Calendario).
+// Solo se puede registrar el MISMO día del entreno; al apuntar todas las series queda completado.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator, ImageBackground, ScrollView, StyleSheet, Text, TextInput,
@@ -10,7 +10,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, ChevronLeft, ChevronRight, Layers, Minus, Plus, SkipForward } from 'lucide-react-native';
-import { confirmWorkout, getMyAssignments, getMyWorkoutLogs, saveExerciseSets } from '../../services/api';
+import { getMyAssignments, getMyWorkoutLogs, saveExerciseSets } from '../../services/api';
+import { stateOf } from '../../services/workoutState';
 import { notify } from '../../services/ui';
 import { Colors, Fonts, CardShadow } from '../../constants/colors';
 import { Card, PillButton, ProgressRing, useWide } from '../../components/ui/kit';
@@ -86,6 +87,32 @@ export default function WorkoutScreen() {
   if (loading) {
     return <View style={st.center}><ActivityIndicator size="large" color={Colors.accent} /></View>;
   }
+  // Fuera de su día (o ya completado) no se puede registrar
+  const state = assignment ? stateOf(assignment) : null;
+  if (assignment && state !== 'today') {
+    const [y, m, d] = String(assignment.date).slice(0, 10).split('-').map(Number);
+    const day = new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    const msg = state === 'completed'
+      ? { title: 'Entrenamiento completado', text: 'Ya apuntaste todas las series de este entreno. ¡Buen trabajo!' }
+      : state === 'upcoming'
+        ? { title: 'Todavía no es el día', text: `Podrás apuntar los pesos el ${day}, el mismo día del entreno.` }
+        : state === 'declined'
+          ? { title: 'Avisaste de que no podías entrenar', text: 'Este entreno no se puede registrar.' }
+          : { title: 'No entrenado · No registrado', text: 'Este entreno ya pasó. Los pesos solo se pueden apuntar el mismo día.' };
+    return (
+      <SafeAreaView style={st.safe}>
+        <View style={[st.center, { padding: 24, gap: 12 }]}>
+          <Text style={[st.title, { textAlign: 'center' }]}>{msg.title}</Text>
+          <Text style={[st.small, { textAlign: 'center', fontSize: 15 }]}>{msg.text}</Text>
+          {state === 'completed' ? (
+            <PillButton label="Ver mi progreso" icon={<Check size={18} color={Colors.ink} />} onPress={() => router.replace('/(tabs)/progress')} />
+          ) : (
+            <PillButton label="Volver" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/inicio'))} />
+          )}
+        </View>
+      </SafeAreaView>
+    );
+  }
   if (!assignment || steps.length === 0) {
     return (
       <SafeAreaView style={st.safe}>
@@ -116,7 +143,9 @@ export default function WorkoutScreen() {
     if (sets.some(s => s.kg > 1000 || s.reps > 1000)) { notify('Revisa los números', 'El peso y las repeticiones tienen que ser razonables.'); return; }
     setSaving(true);
     try {
-      await saveExerciseSets({ assignment_id: assignment.id, exercise_id: step.exerciseId, sets });
+      const result = await saveExerciseSets({ assignment_id: assignment.id, exercise_id: step.exerciseId, sets });
+      if (result?.state) setAssignment((a: any) => ({ ...a, state: result.state, sets_done: result.sets_done, sets_total: result.sets_total }));
+      if (result?.state === 'completed') notify('¡Entrenamiento completado!', 'Has apuntado todas las series. Tu entrenadora ya puede verlas.');
       const next = steps.map((s, i) => i === idx ? { ...s, rows } : s);
       // la siguiente serie arranca con el mismo peso
       const nextIdx = rows.findIndex(r => !r.done);
@@ -129,15 +158,11 @@ export default function WorkoutScreen() {
     } finally { setSaving(false); }
   };
 
-  const finish = async () => {
+  // Al guardar la última serie el servidor ya deja el entreno como completado
+  const finish = () => {
     setFinishing(true);
-    try {
-      if (assignment.status !== 'confirmed') await confirmWorkout(assignment.id, 'confirmed');
-      notify('¡Entreno terminado!', 'Buen trabajo. Tu entrenadora ya puede ver tus series.');
-      router.replace('/(tabs)/progress');
-    } catch (e: any) {
-      notify('No se pudo terminar', e?.message);
-    } finally { setFinishing(false); }
+    notify('¡Entrenamiento completado!', 'Buen trabajo. Tu entrenadora ya puede ver tus series.');
+    router.replace('/(tabs)/progress');
   };
 
   const row = current === -1 ? null : step.rows[current];

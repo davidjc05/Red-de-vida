@@ -1,3 +1,4 @@
+from timeutil import today_es
 from tests.test_seguridad import REG, _admin, _headers, _login, _register
 
 
@@ -28,7 +29,7 @@ def _cliente_con_datos(client, email):
     ex = client.post("/exercises", json={"name": "Sentadilla", "muscle_group": "Pierna"}, headers=admin).json()["id"]
     rt = client.post("/routines/", json={"name": "Rutina A", "user_id": 1, "date": "2026-11-20"}, headers=admin).json()["id"]
     a = client.post(
-        "/assignments/", json={"routine_id": rt, "assigned_to_ids": [uid], "date": "2026-11-20"}, headers=admin
+        "/assignments/", json={"routine_id": rt, "assigned_to_ids": [uid], "date": str(today_es())}, headers=admin
     ).json()[0]["id"]
     client.post("/assignments/log", json={"assignment_id": a, "exercise_id": ex, "kg": 40, "reps": 10}, headers=cli)
     client.post(

@@ -13,6 +13,7 @@ import SetLogger from '../../components/SetLogger';
 import { getMyAssignments, getClientAssignments, getRole, confirmWorkout, getMyWorkoutLogs, SetEntry } from '../../services/api';
 import { Colors } from '../../constants/colors';
 import { notify } from '../../services/ui';
+import { STATE_INFO, WorkoutState, stateOf } from '../../services/workoutState';
 
 const FC  = 'PlusJakartaSans-ExtraBold';
 const FB  = 'PlusJakartaSans-Regular';
@@ -68,6 +69,9 @@ interface Assignment {
   id: string;
   due_date: string;
   status?: string;
+  state: WorkoutState;     // hoy / pendiente / completado / incompleto / no registrado / no puede
+  sets_done?: number;
+  sets_total?: number;
   start_time?: string;
   end_time?: string;
   workout?: {
@@ -127,6 +131,9 @@ export default function CalendarScreen() {
         const adapted = data.map((a: any) => ({
           id: String(a.id),
           status: a.status || 'pending',
+          state: stateOf(a),
+          sets_done: a.sets_done,
+          sets_total: a.sets_total,
           due_date: a.date?.split('T')[0],
           start_time: '18:06',
           end_time: '19:06',
@@ -160,11 +167,11 @@ export default function CalendarScreen() {
             setSavedSets(map);
           } catch { /* sin series guardadas: se muestran los campos vacíos */ }
         }
-        const confirmed = adapted.filter(
-          (a: Assignment) => a.status === 'confirmed'
-        );
+        // Los pesos solo se apuntan el mismo día: aquí salen solo los entrenos de HOY sin completar.
+        // Si el día pasa sin apuntarlos quedan "No registrado"; al apuntarlo todo, "Completado".
+        const forToday = adapted.filter((a: Assignment) => a.state === 'today');
 
-        setActiveWorkout(admin ? [] : confirmed);
+        setActiveWorkout(admin ? [] : forToday);
       } catch (e) { console.error(e); }
       finally {
         if (!cancelled) { loadedOnce.current = true; setLoading(false); }
@@ -184,8 +191,8 @@ export default function CalendarScreen() {
     const d = new Date(a.due_date);
     return d.getFullYear() === viewYear && d.getMonth() === viewMonth;
   });
-  const confirmedCount = monthEvents.filter(a => a.status === 'confirmed').length;
-  const pendingCount   = monthEvents.filter(a => a.status === 'pending').length;
+  const confirmedCount = monthEvents.filter(a => a.state === 'completed').length;
+  const pendingCount   = monthEvents.filter(a => a.state === 'today' || a.state === 'upcoming').length;
 
   // ── Month Grid ───────────────────────────────────────────────────────────────
   const MonthGrid = () => (
@@ -245,25 +252,29 @@ export default function CalendarScreen() {
                         key={ev.id}
                         style={[
                           s.eventChip,
-                          ev.status === 'confirmed'
+                          ev.state === 'completed'
                             ? { backgroundColor: Colors.primary }
-                            : ev.status === 'declined'
+                            : ev.state === 'declined'
                               ? { backgroundColor: C.border }
-                              : { borderStyle: 'dashed', borderColor: Colors.primaryDark },
+                              : ev.state === 'missed' || ev.state === 'partial'
+                                ? { backgroundColor: STATE_INFO[ev.state].bg }
+                                : { borderStyle: 'dashed', borderColor: Colors.primaryDark },
                         ]}
                         onPress={() => { setSelectedDate(day); setSelectedEvent(ev); }}
                         activeOpacity={0.8}
-                        accessibilityLabel={`${isAdmin ? (ev.client?.full_name ?? 'Cliente') : formatTime(ev.start_time)} ${ev.workout?.name ?? 'Entreno'}`}
+                        accessibilityLabel={`${isAdmin ? (ev.client?.full_name ?? 'Cliente') : formatTime(ev.start_time)} ${ev.workout?.name ?? 'Entreno'}, ${STATE_INFO[ev.state].label}`}
                       >
                         <Text
                           style={[
                             s.eventChipText,
                             {
-                              color: ev.status === 'confirmed'
+                              color: ev.state === 'completed'
                                 ? Colors.ink
-                                : ev.status === 'declined'
+                                : ev.state === 'declined'
                                   ? C.sub
-                                  : Colors.accent,
+                                  : ev.state === 'missed' || ev.state === 'partial'
+                                    ? STATE_INFO[ev.state].fg
+                                    : Colors.accent,
                             },
                           ]}
                           numberOfLines={1}
@@ -338,20 +349,9 @@ export default function CalendarScreen() {
                 </Text>
               </View>
               {/* Badge estado */}
-              <View style={[
-                s.statusBadge,
-                selectedEvent.status === 'confirmed' && { backgroundColor: Colors.successLight },
-                selectedEvent.status === 'declined'  && { backgroundColor: '#FEE2E2' },
-                selectedEvent.status === 'pending'   && { backgroundColor: '#FEF3C7' },
-              ]}>
-                <Text style={[
-                  s.statusBadgeText,
-                  selectedEvent.status === 'confirmed' && { color: Colors.success },
-                  selectedEvent.status === 'declined'  && { color: '#991B1B' },
-                  selectedEvent.status === 'pending'   && { color: '#92400E' },
-                ]}>
-                  {selectedEvent.status === 'confirmed' ? 'Confirmado' :
-                   selectedEvent.status === 'declined'  ? 'Rechazado'  : 'Pendiente'}
+              <View style={[s.statusBadge, { backgroundColor: STATE_INFO[selectedEvent.state].bg }]}>
+                <Text style={[s.statusBadgeText, { color: STATE_INFO[selectedEvent.state].fg }]}>
+                  {STATE_INFO[selectedEvent.state].label}
                 </Text>
               </View>
             </View>
@@ -409,67 +409,62 @@ export default function CalendarScreen() {
 
               {/* Botones de acción */}
               <View style={{ gap: 10, marginTop: 20, paddingHorizontal: 4 }}>
-                {!isAdmin && selectedEvent?.status === 'pending' && (
-                  <>
-                    {/* Entreno guiado: un ejercicio cada vez con descanso (pantalla nueva) */}
-                    <TouchableOpacity
-                      style={[s.btnConfirm, { flexDirection: 'row', gap: 8 }]}
-                      onPress={() => {
-                        const id = String(selectedEvent.id);
-                        setSelectedEvent(null);
-                        router.push({ pathname: '/entreno/[id]', params: { id } });
-                      }}
-                      accessibilityRole="button"
-                    >
-                      <Play size={16} color={Colors.ink} fill={Colors.ink} />
-                      <Text style={s.btnConfirmText}>Empezar entrenamiento</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={s.btnConfirm}
-                      onPress={async () => {
-                        try {
-                          await confirmWorkout(Number(selectedEvent.id), 'confirmed');
-                          const updated = { ...selectedEvent, status: 'confirmed' };
-
-                          setAssignments(prev =>
-                            prev.map(a =>
-                              a.id === selectedEvent.id ? updated : a
-                            )
-                          );
-
-                          setActiveWorkout(prev => [
-                            ...prev,
-                            updated,
-                          ]);
-
-                          setSelectedEvent(null);
-                        } catch (e: any) { notify('Error', e?.message || 'No se pudo guardar. Inténtalo de nuevo.'); }
-                      }}
-                    >
-                      <Text style={s.btnConfirmText}>Confirmar entreno</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={s.btnDecline}
-                      onPress={async () => {
-                        try {
-                          await confirmWorkout(Number(selectedEvent.id), 'declined');
-                          setAssignments(prev => prev.map(a => a.id === selectedEvent.id ? { ...a, status: 'declined' } : a));
-                          setSelectedEvent({ ...selectedEvent, status: 'declined' });
-                        } catch (e: any) { notify('Error', e?.message || 'No se pudo guardar. Inténtalo de nuevo.'); }
-                      }}
-                    >
-                      <Text style={s.btnDeclineText}>No puedo entrenar</Text>
-                    </TouchableOpacity>
-                  </>
+                {/* Los pesos solo se apuntan el mismo día del entreno */}
+                {!isAdmin && selectedEvent.state === 'today' && (
+                  <TouchableOpacity
+                    style={[s.btnConfirm, { flexDirection: 'row', gap: 8 }]}
+                    onPress={() => {
+                      const id = String(selectedEvent.id);
+                      setSelectedEvent(null);
+                      router.push({ pathname: '/entreno/[id]', params: { id } });
+                    }}
+                    accessibilityRole="button"
+                  >
+                    <Play size={16} color={Colors.ink} fill={Colors.ink} />
+                    <Text style={s.btnConfirmText}>Empezar entrenamiento</Text>
+                  </TouchableOpacity>
                 )}
-                {!isAdmin && selectedEvent?.status === 'confirmed' && (
-                  <View style={s.statusBanner}>
-                    <Text style={s.statusBannerText}>Entrenamiento confirmado</Text>
+                {!isAdmin && (selectedEvent.state === 'today' || selectedEvent.state === 'upcoming') && (
+                  <TouchableOpacity
+                    style={s.btnDecline}
+                    onPress={async () => {
+                      try {
+                        await confirmWorkout(Number(selectedEvent.id), 'declined');
+                        const updated = { ...selectedEvent, status: 'declined', state: 'declined' as WorkoutState };
+                        setAssignments(prev => prev.map(a => a.id === selectedEvent.id ? updated : a));
+                        setActiveWorkout(prev => prev.filter(w => w.id !== selectedEvent.id));
+                        setSelectedEvent(updated);
+                      } catch (e: any) { notify('Error', e?.message || 'No se pudo guardar. Inténtalo de nuevo.'); }
+                    }}
+                  >
+                    <Text style={s.btnDeclineText}>No puedo entrenar</Text>
+                  </TouchableOpacity>
+                )}
+                {selectedEvent.state === 'upcoming' && !isAdmin && (
+                  <View style={[s.statusBanner, { backgroundColor: '#FEF3C7' }]}>
+                    <Text style={[s.statusBannerText, { color: '#92400E', textAlign: 'center' }]}>Podrás apuntar los pesos el mismo día del entreno</Text>
                   </View>
                 )}
-                {!isAdmin && selectedEvent?.status === 'declined' && (
+                {selectedEvent.state === 'completed' && (
+                  <View style={s.statusBanner}>
+                    <Text style={s.statusBannerText}>Entrenamiento completado</Text>
+                  </View>
+                )}
+                {selectedEvent.state === 'missed' && (
                   <View style={[s.statusBanner, { backgroundColor: '#FEE2E2' }]}>
-                    <Text style={[s.statusBannerText, { color: '#991B1B' }]}>Entrenamiento rechazado</Text>
+                    <Text style={[s.statusBannerText, { color: '#991B1B' }]}>No entrenado · No registrado</Text>
+                  </View>
+                )}
+                {selectedEvent.state === 'partial' && (
+                  <View style={[s.statusBanner, { backgroundColor: '#FFEDD5' }]}>
+                    <Text style={[s.statusBannerText, { color: '#9A3412', textAlign: 'center' }]}>
+                      Entreno incompleto: {selectedEvent.sets_done ?? 0} de {selectedEvent.sets_total ?? 0} series registradas
+                    </Text>
+                  </View>
+                )}
+                {selectedEvent.state === 'declined' && (
+                  <View style={[s.statusBanner, { backgroundColor: '#F1F2EC' }]}>
+                    <Text style={[s.statusBannerText, { color: '#4B4E45' }]}>{isAdmin ? 'Avisó de que no podía entrenar' : 'Avisaste de que no podías entrenar'}</Text>
                   </View>
                 )}
               </View>
@@ -511,7 +506,7 @@ export default function CalendarScreen() {
                 <View style={s.activeWorkoutHeroLeft}>
                   <View>
                     <Text style={s.activeWorkoutEyebrow}>
-                      ENTRENO ACTIVO
+                      ENTRENO DE HOY · APUNTA TUS PESOS
                     </Text>
 
                     <Text
@@ -552,7 +547,7 @@ export default function CalendarScreen() {
 
                 <View style={s.activeBadge}>
                   <Text style={s.activeBadgeText}>
-                    Confirmado
+                    {workout.sets_done ?? 0} / {workout.sets_total ?? 0} series
                   </Text>
                 </View>
               </View>
@@ -572,7 +567,20 @@ export default function CalendarScreen() {
                       plannedReps={ex.reps}
                       initial={savedSets[key] ?? []}
                       C={C}
-                      onSaved={sets => setSavedSets(prev => ({ ...prev, [key]: sets }))}
+                      onSaved={(sets, result) => {
+                        setSavedSets(prev => ({ ...prev, [key]: sets }));
+                        if (!result?.state) return;
+                        const patch = { state: result.state as WorkoutState, sets_done: result.sets_done, sets_total: result.sets_total,
+                          status: result.state === 'completed' ? 'confirmed' : workout.status };
+                        setAssignments(prev => prev.map(a => a.id === workout.id ? { ...a, ...patch } : a));
+                        if (result.state === 'completed') {
+                          // ya está todo apuntado: deja de salir para registrar
+                          setActiveWorkout(prev => prev.filter(w => w.id !== workout.id));
+                          notify('¡Entrenamiento completado!', 'Has apuntado todas las series. Tu entrenadora ya puede verlas.');
+                        } else {
+                          setActiveWorkout(prev => prev.map(w => w.id === workout.id ? { ...w, ...patch } : w));
+                        }
+                      }}
                     />
                   );
                 })}
@@ -589,7 +597,7 @@ export default function CalendarScreen() {
                     setAssignments((prev) =>
                       prev.map((a) =>
                         a.id === workout.id
-                          ? { ...a, status: 'declined' }
+                          ? { ...a, status: 'declined', state: 'declined' as WorkoutState }
                           : a
                       )
                     );
@@ -603,7 +611,7 @@ export default function CalendarScreen() {
                 }}
               >
                 <Text style={s.cancelWorkoutText}>
-                  Cancelar entreno
+                  No puedo entrenar hoy
                 </Text>
               </TouchableOpacity>
             </View>
@@ -652,7 +660,7 @@ export default function CalendarScreen() {
           <View style={[s.heroStatDivider, { backgroundColor: C.border }]} />
           <View style={s.heroStatItem}>
             <Text style={[s.heroStatVal, { color: C.text }]}>{confirmedCount}</Text>
-            <Text style={[s.heroStatLbl, { color: C.sub }]}>confirmadas</Text>
+            <Text style={[s.heroStatLbl, { color: C.sub }]}>completadas</Text>
           </View>
           <View style={[s.heroStatDivider, { backgroundColor: C.border }]} />
           <View style={s.heroStatItem}>

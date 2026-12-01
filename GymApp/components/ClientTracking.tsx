@@ -2,16 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { getClientHistory, ClientHistory, HistoryWorkout } from '../services/api';
+import { STATE_INFO, stateOf } from '../services/workoutState';
 
 import { Fonts } from '../constants/colors';
 // Seguimiento de clientes (entrenadora): al tocar un cliente se despliegan todos sus entrenos
 // con su día; al tocar un entreno se despliegan sus ejercicios con peso y repeticiones.
 
-const STATUS: Record<string, { label: string; bg: string; fg: string }> = {
-  confirmed: { label: 'Hecho', bg: '#DCFCE7', fg: '#166534' },
-  declined: { label: 'Rechazado', bg: '#FEE2E2', fg: '#991B1B' },
-  pending: { label: 'Pendiente', bg: '#FEF3C7', fg: '#92400E' },
-};
 
 function formatDay(iso: string) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -112,7 +108,10 @@ export default function ClientTracking({ C, clients, autoOpenId, hideHeader }: P
 }
 
 function Workout({ w, C, open, onToggle }: { w: HistoryWorkout; C: any; open: boolean; onToggle: () => void }) {
-  const st = STATUS[w.status] ?? STATUS.pending;
+  const state = stateOf(w);
+  const st = { ...STATE_INFO[state] };
+  // incompleto / de hoy: se ve cuántas series apuntó
+  if ((state === 'partial' || state === 'today') && w.sets_total) st.label = `${st.label} · ${w.sets_done ?? 0}/${w.sets_total}`;
   return (
     <View style={[s.workout, { borderColor: C.border, backgroundColor: C.bg }]}>
       <TouchableOpacity

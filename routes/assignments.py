@@ -18,6 +18,7 @@ from models import (
 
 from schemas import AssignmentCreate, AssignmentOut
 from timeutil import today_es, utcnow
+from entrenos import logged_sets, state_of, update_completion
 from auth.auth import get_current_user
 from permissions import get_routine_or_403, require_admin
 
@@ -191,10 +192,12 @@ def assign_routine(
     return assignments
 
 
-def _assignment_dict(a: Assignment) -> dict:
+def _assignment_dict(a: Assignment, counts: dict | None = None) -> dict:
     routine = a.routine
 
     return {
+        # Estado calculado con las series apuntadas: today | upcoming | completed | partial | missed | declined
+        **(state_of(a, counts) if counts is not None else {}),
         "id": a.id,
         "routine_id": a.routine_id,
         "assigned_to_id": a.assigned_to_id,
@@ -279,8 +282,9 @@ def my_assignments(
         query = query.filter(Assignment.date >= month_start, Assignment.date < next_month)
 
     assignments = query.all()
+    counts = logged_sets(db, [a.id for a in assignments])
 
-    return [_assignment_dict(a) for a in assignments]
+    return [_assignment_dict(a, counts) for a in assignments]
 
 
 # ─────────────────────────────────────────
@@ -314,10 +318,11 @@ def clients_assignments(
     if end:
         query = query.filter(Assignment.date <= end)
     assignments = query.order_by(Assignment.date).all()
+    counts = logged_sets(db, [a.id for a in assignments])
 
     result = []
     for a in assignments:
-        item = _assignment_dict(a)
+        item = _assignment_dict(a, counts)
         item["assigned_to"] = {
             "id": a.assigned_to.id,
             "name": a.assigned_to.name,
@@ -423,8 +428,9 @@ def get_assignments_by_routine(
 # GUARDAR PESOS / REPS
 # ─────────────────────────────────────────
 
-def _my_assignment(db: Session, assignment_id: int, exercise_id: int, user: User) -> None:
-    """Comprueba que la asignación es mía y que el ejercicio existe."""
+def _my_assignment(db: Session, assignment_id: int, exercise_id: int, user: User) -> Assignment:
+    """Comprueba que la asignación es mía, que el ejercicio existe y que el entreno es HOY
+    (los pesos solo se apuntan el mismo día; hora de España)."""
     assignment = db.query(Assignment).filter(Assignment.id == assignment_id).first()
     if not assignment:
         raise HTTPException(status_code=404, detail="Asignación no encontrada")
@@ -432,6 +438,12 @@ def _my_assignment(db: Session, assignment_id: int, exercise_id: int, user: User
         raise HTTPException(status_code=403, detail="No autorizado")
     if not db.get(Exercise, exercise_id):
         raise HTTPException(status_code=404, detail="Ejercicio no encontrado")
+    today = today_es()
+    if assignment.date < today:
+        raise HTTPException(status_code=409, detail="Este entreno ya pasó: los pesos solo se pueden apuntar el mismo día.")
+    if assignment.date > today:
+        raise HTTPException(status_code=409, detail="Todavía no es el día de este entreno: podrás apuntar los pesos ese día.")
+    return assignment
 
 
 @router.post("/log")
@@ -441,7 +453,7 @@ def save_workout_log(
     current_user: User = Depends(get_current_user),
 ):
     """Guarda UNA serie (peso y repeticiones). Si no se indica set_number, es la serie 1."""
-    _my_assignment(db, data.assignment_id, data.exercise_id, current_user)
+    assignment = _my_assignment(db, data.assignment_id, data.exercise_id, current_user)
 
     existing = db.query(WorkoutLog).filter(
         WorkoutLog.assignment_id == data.assignment_id,
@@ -463,9 +475,11 @@ def save_workout_log(
             reps=data.reps,
         ))
 
+    db.flush()
+    info = update_completion(db, assignment)
     db.commit()
 
-    return {"ok": True}
+    return {"ok": True, **info}
 
 
 @router.post("/log/sets")
@@ -477,8 +491,9 @@ def save_exercise_sets(
     """Guarda todas las series de un ejercicio de una vez (serie 1, 2, 3...).
 
     Las series que ya existían se actualizan (conservan su fecha), las nuevas se crean y las
-    que sobran —porque la persona quitó alguna— se borran. Una lista vacía borra todas."""
-    _my_assignment(db, data.assignment_id, data.exercise_id, current_user)
+    que sobran —porque la persona quitó alguna— se borran. Una lista vacía borra todas.
+    Cuando ya están todas las series de la rutina, el entreno queda completado."""
+    assignment = _my_assignment(db, data.assignment_id, data.exercise_id, current_user)
 
     rows = (
         db.query(WorkoutLog)
@@ -516,8 +531,10 @@ def save_exercise_sets(
     for row in [*by_number.values(), *sobrantes]:
         db.delete(row)
 
+    db.flush()
+    info = update_completion(db, assignment)
     db.commit()
-    return {"ok": True, "sets": len(data.sets)}
+    return {"ok": True, "sets": len(data.sets), **info}
 
 
 # ─────────────────────────────────────────
@@ -547,21 +564,30 @@ def confirm_assignment(
             detail="No autorizado"
         )
 
-    assignment.status = data.status
+    info = state_of(assignment, logged_sets(db, [assignment.id]))
 
     if data.status == "confirmed":
-        assignment.confirmed_at = utcnow()
-        assignment.declined_at = None
-    elif data.status == "declined":
-        assignment.declined_at = utcnow()
-        assignment.confirmed_at = None
+        # Un entreno ya no se marca como hecho a mano: queda completado solo al apuntar
+        # los pesos de todas las series. Si ya lo está, no cambia nada.
+        if info["state"] != "completed":
+            raise HTTPException(
+                status_code=409,
+                detail="Para completar el entreno apunta el peso de todas las series.",
+            )
+        return {"ok": True, "status": assignment.status, **info}
 
+    # "No puedo entrenar": solo para hoy o días que vienen, y si no está ya completado
+    if info["state"] == "completed":
+        raise HTTPException(status_code=409, detail="Este entreno ya está completado.")
+    if assignment.date < today_es():
+        raise HTTPException(status_code=409, detail="Este entreno ya pasó.")
+
+    assignment.status = "declined"
+    assignment.declined_at = utcnow()
+    assignment.confirmed_at = None
     db.commit()
 
-    return {
-        "ok": True,
-        "status": assignment.status
-    }
+    return {"ok": True, "status": assignment.status, **state_of(assignment, logged_sets(db, [assignment.id]))}
 
 
 # ─────────────────────────────────────────

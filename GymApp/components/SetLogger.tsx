@@ -22,7 +22,8 @@ type Props = {
   plannedReps?: number;
   initial: SetEntry[]; // series que ya estaban guardadas
   C: { bg: string; surface: string; text: string; sub: string; border: string };
-  onSaved?: (sets: SetEntry[]) => void;
+  // result = respuesta del servidor: { state, sets_done, sets_total } del entreno completo
+  onSaved?: (sets: SetEntry[], result?: any) => void;
 };
 
 const fmt = (n: number | null | undefined) => (n == null ? '' : String(n));
@@ -78,10 +79,10 @@ export default function SetLogger({ assignmentId, exerciseId, name, plannedSets,
     }
     setSaving(true);
     try {
-      await saveExerciseSets({ assignment_id: assignmentId, exercise_id: exerciseId, sets });
+      const result = await saveExerciseSets({ assignment_id: assignmentId, exercise_id: exerciseId, sets });
       setDirty(false);
       setSaved(sets.length > 0);
-      onSaved?.(sets.map((s, idx) => ({ set_number: idx + 1, ...s })));
+      onSaved?.(sets.map((s, idx) => ({ set_number: idx + 1, ...s })), result);
     } catch (e: any) {
       notify('No se pudo guardar', e?.message ?? 'Comprueba tu conexión e inténtalo de nuevo.');
     } finally {

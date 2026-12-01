@@ -6,14 +6,13 @@ import { ActivityIndicator, RefreshControl, StyleSheet, Text, View } from 'react
 import { useFocusEffect } from 'expo-router';
 import { BarChart3, CalendarCheck, Check, Dumbbell, Layers, Trophy, X } from 'lucide-react-native';
 import { getMyAssignments, getMyWorkoutLogs } from '../../services/api';
+import { stateOf } from '../../services/workoutState';
 import { Colors, Fonts } from '../../constants/colors';
 import { Card, Header, IconBox, Screen, Segmented, SectionTitle, StatTile, BarChart, useWide } from '../../components/ui/kit';
 
 type Period = 'week' | 'month' | 'year';
 type Log = { assignment_id: number; kg: number; reps: number; date: string | null; exercise?: { id: number; name: string } | null };
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parse = (s: string) => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
 
 function mondayOf(d: Date) {
@@ -84,18 +83,18 @@ export default function ProgressScreen() {
 
   // ── Constancia del mes: un círculo por cada entreno asignado ──
   const month = useMemo(() => {
-    const y = today.getFullYear(); const m = today.getMonth(); const todayS = ymd(today);
+    const y = today.getFullYear(); const m = today.getMonth();
     const list = assignments
       .filter(a => { const d = parse(String(a.date)); return d.getFullYear() === y && d.getMonth() === m; })
       .sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    const done = list.filter(a => a.status === 'confirmed').length;
+    const done = list.filter(a => stateOf(a) === 'completed').length;
     return {
       done,
       total: list.length,
       items: list.map(a => ({
         id: a.id,
         day: parse(String(a.date)).getDate(),
-        state: a.status === 'confirmed' ? 'done' : a.status === 'declined' ? 'no' : String(a.date).slice(0, 10) < todayS ? 'missed' : 'next',
+        state: ({ completed: 'done', declined: 'no', missed: 'missed', partial: 'missed', today: 'next', upcoming: 'next' } as const)[stateOf(a)],
       })),
     };
   }, [assignments]);
@@ -142,7 +141,7 @@ export default function ProgressScreen() {
     <Card>
       <SectionTitle title="Tu constancia" icon={<CalendarCheck size={18} color={Colors.accent} />} />
       <Text style={st.cardSub}>
-        {month.total === 0 ? `No tienes entrenos asignados en ${monthName}.` : `${month.done} de ${month.total} entrenos hechos en ${monthName}`}
+        {month.total === 0 ? `No tienes entrenos asignados en ${monthName}.` : `${month.done} de ${month.total} entrenos completados en ${monthName}`}
       </Text>
       <View style={st.dots}>
         {month.items.map(it => (
@@ -150,11 +149,12 @@ export default function ProgressScreen() {
             <View style={[
               st.dot,
               it.state === 'done' && { backgroundColor: Colors.primary, borderColor: Colors.primary },
-              it.state === 'missed' && { backgroundColor: '#EFF0EA', borderColor: '#EFF0EA' },
+              it.state === 'missed' && { backgroundColor: '#FEE2E2', borderColor: '#FEE2E2' },   // no registrado
               it.state === 'no' && { backgroundColor: '#EFF0EA', borderColor: '#EFF0EA' },
             ]}>
               {it.state === 'done' && <Check size={16} color={Colors.ink} strokeWidth={3} />}
               {it.state === 'no' && <X size={14} color="#8A8D84" strokeWidth={3} />}
+              {it.state === 'missed' && <X size={14} color="#991B1B" strokeWidth={3} />}
             </View>
             <Text style={st.dotDay}>{it.day}</Text>
           </View>
