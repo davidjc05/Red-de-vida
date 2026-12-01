@@ -105,7 +105,7 @@ export default function WorkoutScreen() {
           <Text style={[st.title, { textAlign: 'center' }]}>{msg.title}</Text>
           <Text style={[st.small, { textAlign: 'center', fontSize: 15 }]}>{msg.text}</Text>
           {state === 'completed' ? (
-            <PillButton label="Ver mi progreso" icon={<Check size={18} color={Colors.ink} />} onPress={() => router.replace('/(tabs)/progress')} />
+            <PillButton label="Volver al inicio" icon={<Check size={18} color={Colors.ink} />} onPress={() => router.replace('/(tabs)/inicio')} />
           ) : (
             <PillButton label="Volver" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/inicio'))} />
           )}
@@ -162,7 +162,7 @@ export default function WorkoutScreen() {
   const finish = () => {
     setFinishing(true);
     notify('¡Entrenamiento completado!', 'Buen trabajo. Tu entrenadora ya puede ver tus series.');
-    router.replace('/(tabs)/progress');
+    router.replace('/(tabs)/inicio');
   };
 
   const row = current === -1 ? null : step.rows[current];

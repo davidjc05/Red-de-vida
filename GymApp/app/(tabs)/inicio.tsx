@@ -94,8 +94,6 @@ export default function HomeScreen() {
       <SectionTitle
         title="Tu semana"
         icon={<BarChart3 size={18} color={Colors.accent} />}
-        action="Ver progreso"
-        onAction={() => router.push('/(tabs)/progress')}
       />
       <View style={s.weekRow}>
         <ProgressRing pct={weekPct} size={100} />

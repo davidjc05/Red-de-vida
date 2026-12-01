@@ -13,7 +13,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Colors, CardShadow } from '../../constants/colors';
 import {
-  getMe, deleteToken, getMyWorkoutLogs, updateMe,
+  getMe, deleteToken, updateMe,
   changePassword, deleteMyAccount, uploadAvatar,
 } from '../../services/api';
 import { notify, confirmAction } from '../../services/ui';
@@ -50,35 +50,6 @@ const makePalette = (isDark: boolean) => ({
   text:    isDark ? '#F2F2F0' : '#1B1D17',
   textSub: isDark ? '#A1A1A0' : '#6B6E66',
   border:  isDark ? '#2A2A2A' : '#ECEEE4',
-});
-
-// "1.2t" -> { num: '1.2', unit: 't' } para pintar la unidad más pequeña y en gris
-const splitUnit = (v: string) => {
-  const m = String(v).match(/^(-?[\d.,]+)(.*)$/);
-  return m ? { num: m[1], unit: m[2] } : { num: String(v), unit: '' };
-};
-
-// ─── Tarjeta de stat (etiqueta arriba, cifra debajo, sin icono) ───────────────
-function StatCard({ icon, value, label, color, isDark }: {
-  icon: string; value: string; label: string; color: string; isDark: boolean;
-}) {
-  const C = makePalette(isDark);
-  const { num, unit } = splitUnit(value);
-  return (
-    <View style={sc.card}>
-      <Text style={[sc.label, { color: C.textSub }]} numberOfLines={1}>{label}</Text>
-      <Text style={[sc.value, { color: C.text }]}>
-        {num}
-        {unit ? <Text style={[sc.unit, { color: C.textSub }]}>{unit}</Text> : null}
-      </Text>
-    </View>
-  );
-}
-const sc = StyleSheet.create({
-  card:  { flex: 1, paddingVertical: 14, paddingHorizontal: 14, gap: 4 },
-  label: { fontSize: 12, fontFamily: FB },
-  value: { fontSize: 30, lineHeight: 32, fontFamily: FC, fontVariant: ['tabular-nums'] },
-  unit:  { fontSize: 14, fontFamily: FBB },
 });
 
 // ─── Fila de ajuste ───────────────────────────────────────────────────────────
@@ -164,7 +135,6 @@ export default function ProfileScreen() {
   const C = makePalette(isDark);
 
   const [user, setUser] = useState<any>(null);
-  const [logs, setLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [darkMode, setDarkMode] = useState(isDark);
@@ -194,18 +164,10 @@ export default function ProfileScreen() {
       const me = await getMe();
       setUser(me);
       setEditName(me?.name ?? '');
-      try {
-        const logsData = await getMyWorkoutLogs();
-        setLogs(logsData ?? []);
-      } catch { setLogs([]); }
     } catch {}
     finally { setLoading(false); }
   };
 
-  // ── Stats globales ────────────────────────────────────────────────────────
-  const totalSessions = new Set(logs.map((l: any) => l.assignment_id)).size;
-  const totalKg = logs.reduce((s: number, l: any) => s + Number(l.kg ?? 0) * Number(l.reps ?? 1), 0);
-  const maxKgEver = Math.max(...logs.map((l: any) => Number(l.kg ?? 0)), 0);
 
   // ── Foto ──────────────────────────────────────────────────────────────────
   // Se sube al servidor (que la recorta y la reduce), así se ve en cualquier dispositivo
@@ -522,22 +484,7 @@ export default function ProfileScreen() {
           </View>
         )}
 
-        {/* ════════════════════════════
-            RESUMEN
-        ════════════════════════════ */}
-        {!isAdmin && (
-        <View style={[s.section, { paddingHorizontal: 16, marginTop: 20 }]}>
-          <Text style={[s.sectionTitle, { color: C.text }]}>Resumen</Text>
-          <View style={[s.statsRow, { backgroundColor: C.surface, borderColor: C.border }]}>
-            <StatCard icon="" value={String(totalSessions)} label="Sesiones" color={Colors.accent} isDark={isDark} />
-            <View style={[s.statsDivider, { backgroundColor: C.border }]} />
-            <StatCard icon="" value={`${(totalKg / 1000).toFixed(1)}t`} label="Volumen total" color={Colors.accent} isDark={isDark} />
-            <View style={[s.statsDivider, { backgroundColor: C.border }]} />
-            <StatCard icon="" value={`${maxKgEver}kg`} label="Mejor marca" color={Colors.accent} isDark={isDark} />
-          </View>
-        </View>
-        )}
-
+        {/* El resumen de sesiones y kilos ya no se enseña al cliente: su progreso solo lo ve la entrenadora */}
 
         {/* ════════════════════════════
             AJUSTES

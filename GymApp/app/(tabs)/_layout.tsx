@@ -15,7 +15,6 @@ import {
   Repeat,
   Activity,
   User,
-  BarChart3,
   Users,
   LibraryBig,
   MessageCircle,
@@ -29,7 +28,6 @@ const TABS: { name: string; title: string; Icon: IconT }[] = [
   { name: 'clients', title: 'Clientes', Icon: Users },
   { name: 'inicio', title: 'Inicio', Icon: House },
   { name: 'calendar', title: 'Calendario', Icon: CalendarDays },
-  { name: 'progress', title: 'Progreso', Icon: BarChart3 },
   { name: 'library', title: 'Librería', Icon: LibraryBig },
   { name: 'routines', title: 'Rutinas', Icon: Repeat },
   { name: 'exercises', title: 'Ejercicios', Icon: Dumbbell },
@@ -47,7 +45,7 @@ const TABS: { name: string; title: string; Icon: IconT }[] = [
 function visibleTabs(isAdmin: boolean) {
   return isAdmin
     ? ['clients', 'calendar', 'library', 'activity', 'chat']
-    : ['inicio', 'calendar', 'progress', 'library', 'chat'];
+    : ['inicio', 'calendar', 'library', 'chat'];
 }
 
 // Sin botón en la barra, pero se pueden abrir desde un acceso directo
@@ -187,7 +185,7 @@ export default function TabsLayout() {
           paddingBottom: 12,
         },
 
-        // Cinco pestañas en el móvil: letra un poco más pequeña para que "Calendario" quepa entero
+        // Hasta cinco pestañas en el móvil: letra un poco más pequeña para que "Calendario" quepa entero
         tabBarLabelStyle: {
           fontSize: 10.5,
           letterSpacing: -0.2,

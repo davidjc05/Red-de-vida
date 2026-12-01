@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-  BarChart3, CheckCircle2, ChevronRight, Flame, Hourglass, LogOut, MessageCircle, UserRound, X,
+  CheckCircle2, ChevronRight, Flame, Hourglass, LogOut, MessageCircle, UserRound, X,
 } from 'lucide-react-native';
 import { Colors, Fonts } from '../constants/colors';
 import { deleteToken, getMyAssignments, getUsers } from '../services/api';
@@ -214,7 +214,6 @@ export function ProfilePanel({ user, visible, onClose, anchor = 'top-right' }: {
             onPress={() => go('/(tabs)/clients')} />
         ) : (
           <>
-            <Item icon={<BarChart3 size={18} color={Colors.ink} />} label="Mi progreso" onPress={() => go('/(tabs)/progress')} />
             <Item icon={<MessageCircle size={18} color={Colors.ink} />} label="Hablar con mi entrenadora" onPress={() => go('/(tabs)/chat')} />
           </>
         )}
