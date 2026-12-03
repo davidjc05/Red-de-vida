@@ -41,8 +41,9 @@ export function homeFor(role?: string | null) {
 
 // ── Sesión caducada ───────────────────────────────────────────
 // La pantalla que esté abierta registra aquí qué hacer cuando el servidor responde 401
-let onUnauthorized: (() => void) | null = null;
-export function setOnUnauthorized(fn: (() => void) | null) {
+// (recibe el motivo que da el servidor, p. ej. "Suscripción caducada", para explicarlo en el login)
+let onUnauthorized: ((reason?: string) => void) | null = null;
+export function setOnUnauthorized(fn: ((reason?: string) => void) | null) {
   onUnauthorized = fn;
 }
 
@@ -68,7 +69,9 @@ async function authFetch(path: string, options: RequestInit = {}) {
   // Token enviado pero rechazado: la sesión ya no vale → se borra y se avisa
   if (res.status === 401 && token) {
     await deleteToken();
-    onUnauthorized?.();
+    let reason: string | undefined;
+    try { reason = (await res.clone().json())?.detail; } catch {}
+    onUnauthorized?.(typeof reason === 'string' ? reason : undefined);
   }
 
   return res;

@@ -13,7 +13,7 @@ import SetLogger from '../../components/SetLogger';
 import { getMyAssignments, getClientAssignments, getRole, confirmWorkout, getMyWorkoutLogs, SetEntry } from '../../services/api';
 import { Colors } from '../../constants/colors';
 import { notify } from '../../services/ui';
-import { STATE_INFO, WorkoutState, stateOf } from '../../services/workoutState';
+import { STATE_INFO, WorkoutState, setsText, stateOf } from '../../services/workoutState';
 
 const FC  = 'PlusJakartaSans-ExtraBold';
 const FB  = 'PlusJakartaSans-Regular';
@@ -36,8 +36,6 @@ const isSameDay = (a: Date, b: Date) =>
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
 
-const formatTime = (t?: string) => t ? t.slice(0, 5) : '09:00';
-
 const getMonthGrid = (year: number, month: number): Date[][] => {
   const firstDay = new Date(year, month, 1);
   let startOffset = firstDay.getDay() - 1;
@@ -55,16 +53,6 @@ const getMonthGrid = (year: number, month: number): Date[][] => {
   return weeks;
 };
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const parseTime = (t?: string) => {
-  if (!t) return 9 * 60;
-  const m = t.match(/(\d{1,2}):(\d{2})/);
-  if (!m) return 9 * 60;
-  return parseInt(m[1]) * 60 + parseInt(m[2]);
-};
-const formatHour = (h: number) =>
-  h === 0 ? '12 AM' : h < 12 ? `${h} AM` : h === 12 ? '12 PM' : `${h - 12} PM`;
-
 interface Assignment {
   id: string;
   due_date: string;
@@ -72,8 +60,6 @@ interface Assignment {
   state: WorkoutState;     // hoy / pendiente / completado / incompleto / no registrado / no puede
   sets_done?: number;
   sets_total?: number;
-  start_time?: string;
-  end_time?: string;
   workout?: {
     name: string;
     duration?: number;
@@ -135,8 +121,6 @@ export default function CalendarScreen() {
           sets_done: a.sets_done,
           sets_total: a.sets_total,
           due_date: a.date?.split('T')[0],
-          start_time: '18:06',
-          end_time: '19:06',
           workout: {
             name: a.routine?.name || 'Rutina',
             duration: 60,
@@ -262,7 +246,7 @@ export default function CalendarScreen() {
                         ]}
                         onPress={() => { setSelectedDate(day); setSelectedEvent(ev); }}
                         activeOpacity={0.8}
-                        accessibilityLabel={`${isAdmin ? (ev.client?.full_name ?? 'Cliente') : formatTime(ev.start_time)} ${ev.workout?.name ?? 'Entreno'}, ${STATE_INFO[ev.state].label}`}
+                        accessibilityLabel={`${isAdmin ? `${ev.client?.full_name ?? 'Cliente'} ` : ''}${ev.workout?.name ?? 'Entreno'}, ${STATE_INFO[ev.state].label}`}
                       >
                         <Text
                           style={[
@@ -299,10 +283,6 @@ export default function CalendarScreen() {
   // ── Event Detail Modal ───────────────────────────────────────────────────────
   const EventModal = () => {
     if (!selectedEvent) return null;
-    const start = parseTime(selectedEvent.start_time);
-    const dur   = selectedEvent.workout?.duration ?? 60;
-    const sh = Math.floor(start / 60), sm = start % 60;
-    const eh = Math.floor((start + dur) / 60), em = (start + dur) % 60;
     const exercises = selectedEvent.workout?.exercises ?? [];
     const BLOCK_SIZE = 3;
     const blocks = exercises.length === 0 ? [] :
@@ -324,13 +304,10 @@ export default function CalendarScreen() {
                 <Text style={[s.modalHeroTitle, { color: C.text }]} numberOfLines={2}>
                   {selectedEvent.workout?.name ?? 'Entrenamiento'}
                 </Text>
-                {isAdmin ? (
+                {/* Los entrenos no tienen hora: al cliente no se le muestra ninguna */}
+                {isAdmin && (
                   <Text style={[s.modalHeroTime, { color: Colors.accent, fontFamily: FBB }]}>
                     Cliente: {selectedEvent.client?.full_name ?? '—'}
-                  </Text>
-                ) : (
-                  <Text style={[s.modalHeroTime, { color: C.sub }]}>
-                    {formatHour(sh)}:{pad(sm)} – {formatHour(eh)}:{pad(em)}
                   </Text>
                 )}
               </View>
@@ -355,6 +332,14 @@ export default function CalendarScreen() {
                 </Text>
               </View>
             </View>
+
+            {/* Nota que dejó la entrenadora al asignarlo */}
+            {!!selectedEvent.note?.trim() && (
+              <View style={[s.noteBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : Colors.primaryLight }]}>
+                <Text style={[s.noteLabel, { color: Colors.accent }]}>{isAdmin ? 'Nota para el cliente' : 'Nota de tu entrenadora'}</Text>
+                <Text style={[s.noteText, { color: C.text }]}>{selectedEvent.note.trim()}</Text>
+              </View>
+            )}
 
             <View style={[s.modalDivider, { backgroundColor: C.border }]} />
 
@@ -387,6 +372,12 @@ export default function CalendarScreen() {
                         <View style={[s.exBadge, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : Colors.primaryLight }]}>
                           <Text style={[s.exBadgeText, { color: Colors.accent }]}>{ex.muscle_group}</Text>
                         </View>
+                        {/* Lo que apuntó ese día (solo el cliente tiene sus series cargadas) */}
+                        {!isAdmin && (savedSets[`${selectedEvent.id}_${ex.id}`]?.length ?? 0) > 0 && (
+                          <Text style={[s.exLogged, { color: C.text }]}>
+                            Apuntaste: {setsText(savedSets[`${selectedEvent.id}_${ex.id}`])}
+                          </Text>
+                        )}
                       </View>
                       <View style={s.exStats}>
                         {ex.sets && (
@@ -902,6 +893,10 @@ const s = StyleSheet.create({
   exNumber: { width: 20, alignItems: 'center' },
   exNumberText: { fontSize: 13, fontFamily: FBB },
   exInfo: { flex: 1, gap: 4 },
+  exLogged: { fontSize: 12.5, fontFamily: FBB, marginTop: 2 },
+  noteBox: { marginTop: 12, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
+  noteLabel: { fontSize: 11.5, fontFamily: FBB },
+  noteText: { fontSize: 14, lineHeight: 19 },
   exName: { fontSize: 15, fontFamily: FBB },
   exBadge: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
   exBadgeText: { fontSize: 11, fontFamily: FBB },

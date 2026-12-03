@@ -137,6 +137,7 @@ export default function TabsLayout() {
   const [ready, setReady] = useState(false);
   const [loggedOut, setLoggedOut] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [aviso, setAviso] = useState<string | undefined>(undefined); // por qué se cerró la sesión (cuenta caducada…)
   // El tutorial siempre empieza en Inicio
   const goHome = useCallback(() => router.navigate('/(tabs)/inicio'), [router]);
 
@@ -148,7 +149,12 @@ export default function TabsLayout() {
 
   // Si con la app abierta alguna petición recibe un 401, se vuelve al login
   useEffect(() => {
-    setOnUnauthorized(() => router.replace('/auth/login'));
+    // Si es porque la cuenta ya no está activa, el login explica por qué
+    setOnUnauthorized(reason => {
+      const aviso = reason === 'Suscripción caducada' ? 'caducada' : reason === 'Cuenta no activa' ? 'inactiva' : undefined;
+      setAviso(aviso);
+      router.replace(aviso ? { pathname: '/auth/login', params: { aviso } } : '/auth/login');
+    });
     return () => setOnUnauthorized(null);
   }, []);
 
@@ -166,7 +172,9 @@ export default function TabsLayout() {
   }, []);
 
   if (!ready) return null;
-  if (loggedOut) return <Redirect href="/auth/login" />;
+  if (loggedOut) {
+    return <Redirect href={aviso ? { pathname: '/auth/login', params: { aviso } } : '/auth/login'} />;
+  }
 
   const isAdmin = user?.role === 'admin';
   const names = visibleTabs(isAdmin);

@@ -9,9 +9,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Check, ChevronLeft, ChevronRight, Layers, Minus, Plus, SkipForward } from 'lucide-react-native';
+import { Check, ChevronLeft, ChevronRight, History, Layers, MessageSquareText, Minus, Plus, SkipForward } from 'lucide-react-native';
 import { getMyAssignments, getMyWorkoutLogs, saveExerciseSets } from '../../services/api';
-import { stateOf } from '../../services/workoutState';
+import { setsText, stateOf } from '../../services/workoutState';
 import { notify } from '../../services/ui';
 import { Colors, Fonts, CardShadow } from '../../constants/colors';
 import { Card, PillButton, ProgressRing, useWide } from '../../components/ui/kit';
@@ -19,9 +19,36 @@ import { Card, PillButton, ProgressRing, useWide } from '../../components/ui/kit
 const REST_SECONDS = 60;
 
 type SetRow = { kg: string; reps: string; done: boolean };
-type Step = { exerciseId: number; name: string; muscle?: string; image?: string | null; sets: number; reps: number | null; rows: SetRow[] };
+type LastTime = { date: string | null; sets: { kg: number; reps: number }[] };
+type Step = { exerciseId: number; name: string; muscle?: string; image?: string | null; sets: number; reps: number | null; rows: SetRow[]; last: LastTime | null };
 
 const num = (t: string) => t.replace(',', '.').replace(/[^0-9.]/g, '');
+
+// "La última vez": las series de este ejercicio en el entreno más reciente (sin contar el de hoy)
+function lastTimeFor(logs: any[], exerciseId: number, currentAssignmentId: number): LastTime | null {
+  const byAssignment = new Map<number, any[]>();
+  for (const l of logs) {
+    if (l.exercise_id !== exerciseId || l.assignment_id === currentAssignmentId) continue;
+    byAssignment.set(l.assignment_id, [...(byAssignment.get(l.assignment_id) ?? []), l]);
+  }
+  let best: any[] | null = null;
+  let bestAt = '';
+  for (const list of byAssignment.values()) {
+    const at = list.reduce((m, l) => (String(l.created_at) > m ? String(l.created_at) : m), '');
+    if (at > bestAt) { bestAt = at; best = list; }
+  }
+  if (!best) return null;
+  const sets = [...best]
+    .sort((x, y) => (x.set_number ?? 1) - (y.set_number ?? 1))
+    .map(l => ({ kg: Number(l.kg) || 0, reps: Number(l.reps) || 0 }));
+  return { date: best[0]?.date ?? null, sets };
+}
+
+function shortDay(ymd: string | null) {
+  if (!ymd) return '';
+  const [y, m, d] = ymd.slice(0, 10).split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+}
 
 export default function WorkoutScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -50,10 +77,15 @@ export default function WorkoutScreen() {
               .filter((l: any) => l.assignment_id === a.id && l.exercise_id === be.exercise.id)
               .sort((x: any, y: any) => (x.set_number ?? 1) - (y.set_number ?? 1));
             const planned = Math.max(be.sets ?? 3, done.length, 1);
+            const last = lastTimeFor(logs ?? [], be.exercise.id, a.id);
+            // Sin series hoy: el peso arranca con el de la última vez (serie a serie)
+            const startKg = (i: number) => done.length
+              ? String(done[done.length - 1].kg ?? '')
+              : last?.sets.length ? String((last.sets[i] ?? last.sets[last.sets.length - 1]).kg || '') : '';
             const rows: SetRow[] = Array.from({ length: planned }, (_, i) => done[i]
               ? { kg: String(done[i].kg ?? ''), reps: String(done[i].reps ?? ''), done: true }
-              : { kg: done.length ? String(done[done.length - 1].kg ?? '') : '', reps: be.reps != null ? String(be.reps) : '', done: false });
-            built.push({ exerciseId: be.exercise.id, name: be.exercise.name, muscle: be.exercise.muscle_group, image: be.exercise.image_url, sets: be.sets ?? 3, reps: be.reps ?? null, rows });
+              : { kg: startKg(i), reps: be.reps != null ? String(be.reps) : '', done: false });
+            built.push({ exerciseId: be.exercise.id, name: be.exercise.name, muscle: be.exercise.muscle_group, image: be.exercise.image_url, sets: be.sets ?? 3, reps: be.reps ?? null, rows, last });
           }
         }
         setSteps(built);
@@ -184,6 +216,17 @@ export default function WorkoutScreen() {
             <Text style={st.meta}>{assignment.routine?.name ?? 'Rutina'} · {steps.length} ejercicios</Text>
           </View>
 
+          {/* Nota que dejó la entrenadora al asignar el entreno */}
+          {!!assignment.note?.trim() && (
+            <Card style={st.noteCard}>
+              <MessageSquareText size={18} color={Colors.accent} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={st.noteLabel}>Nota de tu entrenadora</Text>
+                <Text style={st.noteText}>{assignment.note.trim()}</Text>
+              </View>
+            </Card>
+          )}
+
           {/* Ejercicio actual */}
           <ImageBackground source={image} style={st.hero} imageStyle={{ borderRadius: 24 }} resizeMode="cover">
             <View style={st.heroShade} />
@@ -193,6 +236,16 @@ export default function WorkoutScreen() {
               <Text style={st.heroSub}>{step.sets} series × {step.reps ?? '–'} reps{step.muscle ? ` · ${step.muscle}` : ''}</Text>
             </View>
           </ImageBackground>
+
+          {/* Lo que hizo la última vez en este ejercicio */}
+          <View style={st.lastRow}>
+            <History size={15} color={Colors.textSecondary} />
+            <Text style={st.lastText}>
+              {step.last
+                ? <>La última vez{step.last.date ? ` (${shortDay(step.last.date)})` : ''}: <Text style={st.lastStrong}>{setsText(step.last.sets)}</Text></>
+                : 'Es la primera vez que apuntas este ejercicio.'}
+            </Text>
+          </View>
 
           {/* Descanso o siguiente serie */}
           <Card style={st.restCard}>
@@ -324,6 +377,12 @@ const st = StyleSheet.create({
   chip: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: 'transparent' },
   chipText: { fontSize: 12.5, fontFamily: Fonts.bold, color: Colors.ink },
   navRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  noteCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: Colors.primaryLight },
+  noteLabel: { fontSize: 12, fontFamily: Fonts.bold, color: Colors.accent },
+  noteText: { fontSize: 14.5, lineHeight: 20, fontFamily: Fonts.semibold, color: Colors.ink },
+  lastRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: -4, paddingHorizontal: 4 },
+  lastText: { flex: 1, fontSize: 13.5, lineHeight: 19, fontFamily: Fonts.regular, color: Colors.textSecondary },
+  lastStrong: { fontFamily: Fonts.bold, color: Colors.ink },
   navBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 8 },
   navText: { fontSize: 13.5, fontFamily: Fonts.semibold, color: Colors.ink },
 });

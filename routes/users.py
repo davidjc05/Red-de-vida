@@ -1,19 +1,41 @@
+import logging
 from typing import List, Literal, Optional
 
 from pydantic import BaseModel
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from account import erase_client
 from auth.auth import find_user_by_email, hash_password
 from database import get_db
+from email_service import email_enabled, send_email
 from models import User
 from permissions import require_admin
 from schemas import UserCreate, UserOut
 from timeutil import add_months, today_es
 
 router = APIRouter(prefix="/users", tags=["Usuarios"])
+log = logging.getLogger("users")
+
+
+def _send_approved_email(to: str, name: str) -> None:
+    """Avisa al cliente por correo de que su cuenta ya está activa (si Brevo está configurado)."""
+    if not email_enabled():
+        return
+    from reminders import app_url
+    first = (name or "").split(" ")[0] or "hola"
+    body = (
+        f"¡Hola, {first}!\n\n"
+        "Tu entrenadora ya ha aprobado tu cuenta de Red de Vida. "
+        "Ya puedes entrar con tu email y tu contraseña:\n\n"
+        f"{app_url()}\n\n"
+        "¡Nos vemos en el entreno!"
+    )
+    try:
+        send_email(to, "Tu cuenta de Red de Vida ya está activa", body)
+    except Exception as e:  # en los logs no va el email
+        log.warning("No se pudo enviar el aviso de cuenta aprobada: %s", e)
 
 
 # Todas las rutas de este router son solo para administradores.
@@ -94,6 +116,7 @@ class StatusUpdate(BaseModel):
 def set_user_status(
     user_id: int,
     data: StatusUpdate,
+    background: BackgroundTasks,
     db: Session = Depends(get_db),
     _admin: User = Depends(require_admin),
 ):
@@ -104,6 +127,7 @@ def set_user_status(
     if user.role == "admin":
         raise HTTPException(status_code=400, detail="No se puede cambiar el estado de un entrenador")
 
+    was_pending = user.status == "pending"
     user.status = data.status
     if data.status == "active" and data.months:
         # Si aún le quedan días, los meses se suman al final; si no, cuentan desde hoy
@@ -112,4 +136,7 @@ def set_user_status(
         user.subscription_until = add_months(base, data.months)
     db.commit()
     db.refresh(user)
+    # Alta aprobada: se le avisa por correo para que no tenga que ir probando a entrar
+    if was_pending and user.status == "active":
+        background.add_task(_send_approved_email, user.email, user.name)
     return user

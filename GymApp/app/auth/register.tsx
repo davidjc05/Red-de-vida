@@ -86,13 +86,10 @@ export default function RegisterScreen() {
         return;
       }
 
-      // Los clientes nuevos esperan a que el entrenador apruebe su cuenta
+      // Los clientes nuevos esperan a que la entrenadora apruebe su cuenta
       if (created?.status === 'pending') {
-        notify(
-          'Cuenta creada',
-          'Tu entrenador debe aprobar tu cuenta antes de que puedas entrar. Cuando lo haga podrás iniciar sesión con tu email y contraseña.',
-        );
-        router.replace('/auth/login');
+        // El login muestra el aviso "Cuenta creada, falta que la apruebe tu entrenadora"
+        router.replace({ pathname: '/auth/login', params: { aviso: 'creada' } });
         return;
       }
 

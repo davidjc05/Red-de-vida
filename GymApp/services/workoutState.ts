@@ -32,3 +32,8 @@ export const STATE_INFO: Record<WorkoutState, { label: string; tone: 'ok' | 'bad
 };
 
 export const stateLabel = (a: any) => STATE_INFO[stateOf(a)].label;
+
+// Series apuntadas en texto, p. ej. "40 kg × 10 · 42,5 kg × 8"
+export function setsText(sets: { kg?: number | null; reps?: number | null }[]) {
+  return sets.map(s => `${String(s.kg ?? 0).replace('.', ',')} kg × ${s.reps ?? 0}`).join(' · ');
+}

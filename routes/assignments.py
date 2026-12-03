@@ -275,11 +275,14 @@ def my_assignments(
     # Los clientes solo ven las rutinas del mes en curso. Al cambiar de mes dejan de
     # aparecer, pero NO se borran (se conservan los registros y el historial).
     # El mes se cuenta en hora de España (el servidor va en UTC).
+    # Excepción: los primeros días del mes también llegan los de esta semana que caen en el mes
+    # anterior (p. ej. el lunes 30), para que "Tu semana" cuente sus 7 días.
     if current_user.role != "admin":
         today = today_es()
         month_start = today.replace(day=1)
+        week_start = today - timedelta(days=today.weekday())
         next_month = (month_start + timedelta(days=32)).replace(day=1)
-        query = query.filter(Assignment.date >= month_start, Assignment.date < next_month)
+        query = query.filter(Assignment.date >= min(month_start, week_start), Assignment.date < next_month)
 
     assignments = query.all()
     counts = logged_sets(db, [a.id for a in assignments])

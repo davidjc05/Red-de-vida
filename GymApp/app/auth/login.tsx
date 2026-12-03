@@ -13,13 +13,48 @@ import {
   Image,
   Dimensions,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Colors, Fonts, CardShadow, ButtonShadow } from '../../constants/colors';
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react-native';
+import { CircleAlert, CircleCheck, Eye, EyeOff, Lock, Mail } from 'lucide-react-native';
 import { login, getRole, homeFor } from '../../services/api';
 import { notify } from '../../services/ui';
 
 const { width, height } = Dimensions.get('window');
+
+// Avisos sobre el estado de la cuenta, en la propia pantalla (no en una ventanita del navegador)
+type Aviso = { title: string; text: string; ok?: boolean };
+const AVISOS: Record<string, Aviso> = {
+  creada: {
+    title: '¡Cuenta creada!',
+    text: 'Ahora tu entrenadora tiene que aprobarla. Te llegará un correo cuando ya puedas entrar con tu email y tu contraseña.',
+    ok: true,
+  },
+  pendiente: {
+    title: 'Tu cuenta está pendiente',
+    text: 'Tu entrenadora todavía tiene que aprobarla. Te llegará un correo cuando ya puedas entrar.',
+  },
+  caducada: {
+    title: 'Tu suscripción ha terminado',
+    text: 'Habla con tu entrenadora para renovarla. En cuanto lo haga, podrás volver a entrar con tu email y tu contraseña.',
+  },
+  pausada: {
+    title: 'Tu cuenta está en pausa',
+    text: 'Tu entrenadora ha pausado tu suscripción. Habla con ella para volver a activarla.',
+  },
+  inactiva: {
+    title: 'Tu cuenta no está activa ahora mismo',
+    text: 'Habla con tu entrenadora para activarla. Después podrás entrar con tu email y tu contraseña.',
+  },
+};
+
+// Pasa el mensaje del servidor al aviso que le corresponde (o nada si es otro error)
+function avisoFromError(msg: string): string | null {
+  const m = msg.toLowerCase();
+  if (m.includes('pendiente')) return 'pendiente';
+  if (m.includes('caducad')) return 'caducada';
+  if (m.includes('cancelada')) return 'pausada';
+  return null;
+}
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -27,6 +62,9 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const params = useLocalSearchParams<{ aviso?: string }>();
+  const [avisoKey, setAvisoKey] = useState<string | null>(typeof params.aviso === 'string' ? params.aviso : null);
+  const aviso = avisoKey ? AVISOS[avisoKey] : undefined;
 
   async function handleLogin() {
     if (!email || !password) {
@@ -43,7 +81,9 @@ export default function LoginScreen() {
         notify('Verifica tu email', 'Te hemos enviado un código a tu correo. Introdúcelo para continuar.');
         router.push({ pathname: '/auth/verify', params: { email: email.trim() } });
       } else {
-        notify('Error de acceso', e?.message || 'Error desconocido');
+        const key = avisoFromError(e?.message || '');
+        if (key) setAvisoKey(key);
+        else notify('Error de acceso', e?.message || 'Error desconocido');
       }
     } finally {
       setLoading(false);
@@ -80,6 +120,18 @@ export default function LoginScreen() {
 
           {/* ── FORMULARIO ── */}
           <View style={s.formSection}>
+
+            {aviso && (
+              <View style={[s.aviso, aviso.ok && s.avisoOk]} accessibilityRole="alert">
+                {aviso.ok
+                  ? <CircleCheck size={20} color="#166534" />
+                  : <CircleAlert size={20} color="#92400E" />}
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[s.avisoTitle, aviso.ok && { color: '#166534' }]}>{aviso.title}</Text>
+                  <Text style={[s.avisoText, aviso.ok && { color: '#14532D' }]}>{aviso.text}</Text>
+                </View>
+              </View>
+            )}
 
             {/* EMAIL */}
             <Text style={s.fieldLabel}>Email</Text>
@@ -156,6 +208,13 @@ const GREEN = Colors.ink;
 const GREEN_LIGHT = '#FFFFFF';
 
 const s = StyleSheet.create({
+  aviso: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: 10,
+    backgroundColor: '#FEF3C7', borderRadius: 16, padding: 14, marginBottom: 18,
+  },
+  avisoOk: { backgroundColor: '#DCFCE7' },
+  avisoTitle: { fontSize: 15, fontFamily: Fonts.bold, color: '#92400E' },
+  avisoText: { fontSize: 13.5, lineHeight: 19, fontFamily: Fonts.regular, color: '#78350F' },
   bg: { flex: 1, width, height },
   overlay: {
     ...StyleSheet.absoluteFill,

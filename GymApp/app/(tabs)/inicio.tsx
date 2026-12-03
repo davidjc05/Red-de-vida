@@ -8,11 +8,11 @@ import {
 import { Pedometer } from 'expo-sensors';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
-  Activity, BarChart3, CalendarDays, ChevronRight, Dumbbell, Footprints, Play, Trophy,
+  Activity, BarChart3, CalendarDays, ChevronRight, Dumbbell, Footprints, Hourglass, Play, Trophy,
 } from 'lucide-react-native';
 import { getMe, getMyAssignments } from '../../services/api';
 import { stateOf } from '../../services/workoutState';
-import { ProfileButton } from '../../components/ProfileMenu';
+import { ProfileButton, daysLeft } from '../../components/ProfileMenu';
 import { TutorialTarget } from '../../components/Tutorial';
 import { Colors, Fonts } from '../../constants/colors';
 import {
@@ -88,7 +88,13 @@ export default function HomeScreen() {
   const next = assignments
     .filter(a => stateOf(a) === 'upcoming')
     .sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
-  const monthDone = assignments.filter(a => stateOf(a) === 'completed').length;
+  // "Este mes": solo los de este mes (los primeros días también llegan los del lunes del mes anterior)
+  const monthDone = assignments.filter(a => String(a.date).slice(0, 7) === todayS.slice(0, 7) && stateOf(a) === 'completed').length;
+  // Aviso cuando a la suscripción le queda una semana o menos
+  const left = daysLeft(user?.subscription_until);
+  const untilText = user?.subscription_until
+    ? parse(user.subscription_until).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })
+    : '';
 
   const weekCard = (
     <TutorialTarget id="inicio-semana">
@@ -138,6 +144,23 @@ export default function HomeScreen() {
           )}
         </View>
         <ChevronRight size={20} color={Colors.ink} />
+      </Card>
+    </TouchableOpacity>
+  );
+
+  const subWarning = left !== null && left >= 0 && left <= 7 && (
+    <TouchableOpacity activeOpacity={0.85} onPress={() => router.push('/(tabs)/chat')} accessibilityRole="button">
+      <Card style={[s.rowCard, s.warnCard]}>
+        <IconBox size={44} tone="white"><Hourglass size={20} color="#92400E" /></IconBox>
+        <View style={{ flex: 1 }}>
+          <Text style={s.rowTitle}>
+            {left === 0 ? 'Hoy termina tu suscripción' : `Tu suscripción termina en ${left} ${left === 1 ? 'día' : 'días'}`}
+          </Text>
+          <Text style={[s.muted, { color: '#78350F' }]}>
+            {left === 0 ? 'Mañana ya no podrás entrar.' : `Último día: ${untilText}.`} Escribe a tu entrenadora para renovarla.
+          </Text>
+        </View>
+        <ChevronRight size={20} color="#92400E" />
       </Card>
     </TouchableOpacity>
   );
@@ -208,11 +231,11 @@ export default function HomeScreen() {
       <View style={[s.body, wide && { paddingHorizontal: 32 }]}>
         {wide ? (
           <View style={{ flexDirection: 'row', gap: 18, alignItems: 'flex-start' }}>
-            <View style={{ flex: 1, gap: 16 }}>{weekCard}{banner}</View>
+            <View style={{ flex: 1, gap: 16 }}>{subWarning}{weekCard}{banner}</View>
             <View style={{ flex: 1, gap: 16 }}>{nextCard}{shortcuts}{stepsCard}</View>
           </View>
         ) : (
-          <View style={{ gap: 16 }}>{weekCard}{nextCard}{banner}{stepsCard}{shortcuts}</View>
+          <View style={{ gap: 16 }}>{subWarning}{weekCard}{nextCard}{banner}{stepsCard}{shortcuts}</View>
         )}
       </View>
     </Screen>
@@ -234,6 +257,7 @@ const s = StyleSheet.create({
   weekBigSub: { fontSize: 20, fontFamily: Fonts.bold, color: Colors.textSecondary },
   muted: { fontSize: 13, fontFamily: Fonts.regular, color: Colors.textSecondary },
   rowCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  warnCard: { backgroundColor: '#FEF3C7' },
   eyebrow: { fontSize: 12, fontFamily: Fonts.semibold, color: Colors.textSecondary },
   rowTitle: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.ink },
   shortcut: { flex: 1, alignItems: 'center', gap: 8, backgroundColor: Colors.surface, borderRadius: 20, paddingVertical: 14, paddingHorizontal: 6 },

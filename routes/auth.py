@@ -181,9 +181,9 @@ def login(
 
     if user.role != "admin":
         if user.status == "pending":
-            raise HTTPException(403, "Tu cuenta está pendiente de aprobación por tu entrenador.")
+            raise HTTPException(403, "Tu cuenta está pendiente de aprobación por tu entrenadora.")
         if user.status == "suspended":
-            raise HTTPException(403, "Tu suscripción está cancelada. Contacta con tu entrenador.")
+            raise HTTPException(403, "Tu suscripción está cancelada. Contacta con tu entrenadora.")
         if subscription_expired(user):
             raise HTTPException(403, "Tu suscripción ha caducado. Habla con tu entrenadora para renovarla.")
 
