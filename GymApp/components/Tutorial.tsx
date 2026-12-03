@@ -49,11 +49,11 @@ const STEPS: Step[] = [
   },
   {
     targets: ['tab-calendar'], title: 'Calendario',
-    text: 'Tus entrenos día a día. Los pesos se apuntan solo el día del entreno: al terminar verás «Entrenamiento completado», y si pasa el día sin apuntarlos queda «No registrado».',
+    text: 'Aquí podrás ver qué días tienes entrenamiento y guardar tus pesos para que tu entrenador pueda ver tu progreso.',
   },
   {
     targets: ['tab-library'], title: 'Librería',
-    text: 'Todos los ejercicios con su explicación, para que sepas hacerlos bien.',
+    text: 'Todos los ejercicios con su explicación y videos para que los puedas seguir sin problema.',
   },
   {
     targets: ['tab-chat'], title: 'Chat',

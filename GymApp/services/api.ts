@@ -684,3 +684,9 @@ export const sendChatMessage = (body: string, clientId?: number | null): Promise
     method: 'POST',
     body: JSON.stringify(clientId ? { body, client_id: clientId } : { body }),
   }, 'No se pudo enviar el mensaje');
+
+// ── RESUMEN SEMANAL (solo entrenadora) ───────────────────────
+// Le manda ahora a su correo el resumen de los últimos 7 días (el automático llega cada lunes).
+export async function sendMeWeeklySummary(): Promise<{ ok: boolean; email: string; start: string; end: string }> {
+  return chatRequest('/reports/weekly/send-me', { method: 'POST' }, 'No se pudo enviar el resumen');
+}

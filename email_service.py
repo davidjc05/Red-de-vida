@@ -18,7 +18,8 @@ def email_enabled() -> bool:
     return bool(os.getenv("BREVO_API_KEY") and os.getenv("MAIL_FROM"))
 
 
-def send_email(to: str, subject: str, text: str) -> None:
+def send_email(to: str, subject: str, text: str, html: str | None = None) -> None:
+    """Envía un correo. Con `html` se manda también la versión bonita (el texto queda de reserva)."""
     payload = {
         "sender": {
             "name": os.getenv("MAIL_FROM_NAME", "Red de Vida"),
@@ -28,6 +29,8 @@ def send_email(to: str, subject: str, text: str) -> None:
         "subject": subject,
         "textContent": text,
     }
+    if html:
+        payload["htmlContent"] = html
     req = urllib.request.Request(
         BREVO_URL,
         data=json.dumps(payload).encode("utf-8"),

@@ -9,12 +9,12 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-  CheckCircle2, ChevronRight, CirclePlay, Flame, Hourglass, LogOut, MessageCircle, UserRound, X,
+  CheckCircle2, ChevronRight, CirclePlay, Flame, Hourglass, LogOut, Mail, MessageCircle, UserRound, X,
 } from 'lucide-react-native';
 import { Colors, Fonts } from '../constants/colors';
-import { deleteToken, getMyAssignments, getUsers } from '../services/api';
+import { deleteToken, getMyAssignments, getUsers, sendMeWeeklySummary } from '../services/api';
 import { stateOf } from '../services/workoutState';
-import { confirmAction } from '../services/ui';
+import { confirmAction, notify } from '../services/ui';
 import { Avatar, IconBox, useWide } from './ui/kit';
 import { startTutorial } from './Tutorial';
 
@@ -90,6 +90,25 @@ export function ProfilePanel({ user, visible, onClose, anchor = 'top-right' }: {
   const wide = useWide();
   const isAdmin = user?.role === 'admin';
   const [data, setData] = useState<any>(null);
+  const [sendingSummary, setSendingSummary] = useState(false);
+
+  // Solo entrenadora: el resumen semanal llega solo cada lunes, pero se puede pedir cuando quiera
+  const sendSummary = () => confirmAction(
+    'Resumen semanal',
+    'Te enviaremos ahora a tu correo el resumen de los últimos 7 días: quién ha entrenado (con pesos y repeticiones), quién ha faltado y quién lleva días sin aparecer.',
+    'Enviar',
+    async () => {
+      setSendingSummary(true);
+      try {
+        const r = await sendMeWeeklySummary();
+        notify('Resumen enviado', `Revisa tu correo (${r.email}). Si no lo ves, mira en spam.`);
+      } catch (e: any) {
+        notify('No se pudo enviar', e?.message ?? 'Inténtalo de nuevo en unos minutos');
+      } finally {
+        setSendingSummary(false);
+      }
+    },
+  );
 
   // Se cargan los números cada vez que se abre (así siempre están al día)
   useEffect(() => {
@@ -211,8 +230,13 @@ export function ProfilePanel({ user, visible, onClose, anchor = 'top-right' }: {
         <Item icon={<UserRound size={18} color={Colors.ink} />} label="Mis datos y ajustes"
           sub="Foto, contraseña, avisos y privacidad" onPress={() => go('/(tabs)/profile')} />
         {isAdmin ? (
-          <Item icon={<Hourglass size={18} color={Colors.ink} />} label="Suscripciones que caducan"
-            onPress={() => go('/(tabs)/clients')} />
+          <>
+            <Item icon={<Hourglass size={18} color={Colors.ink} />} label="Suscripciones que caducan"
+              onPress={() => go('/(tabs)/clients')} />
+            <Item icon={sendingSummary ? <ActivityIndicator size="small" color={Colors.ink} /> : <Mail size={18} color={Colors.ink} />}
+              label="Enviarme el resumen semanal" sub="Te llega solo cada lunes; pídelo cuando quieras"
+              onPress={() => { if (!sendingSummary) sendSummary(); }} />
+          </>
         ) : (
           <>
             <Item icon={<MessageCircle size={18} color={Colors.ink} />} label="Hablar con mi entrenadora" onPress={() => go('/(tabs)/chat')} />

@@ -2,6 +2,7 @@
 
 * Cliente: "Hoy tienes rutina" si tiene una rutina pendiente para hoy.
 * Entrenadora: aviso de clientes que llevan días sin entrenar.
+* Entrenadora: los lunes, el resumen de la semana anterior (weekly_summary.py).
 
 Cada correo se anota en `notification_logs`, así que no se repite aunque el servidor se reinicie.
 Cada persona puede desactivarlos en su perfil (columna users.email_reminders).
@@ -16,6 +17,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+import weekly_summary
 from database import SessionLocal
 from email_service import email_enabled, send_email
 from models import Activity, Assignment, NotificationLog, User, WorkoutLog
@@ -200,6 +202,7 @@ def run_daily(db: Session, today: date, send=send_email) -> dict:
     return {
         "routine_reminders": send_routine_reminders(db, today, send),
         "inactive_digests": send_inactive_digest(db, today, send),
+        "weekly_summaries": weekly_summary.send_weekly_summary(db, today, send, _deliver, app_url()),
     }
 
 
