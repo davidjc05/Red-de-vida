@@ -63,7 +63,21 @@
           "isAndroidForegroundServiceEnabled": true
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Necesitamos el micrófono para grabar notas de voz en el chat."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Necesitamos tus fotos para enviarlas por el chat o ponerlas de perfil.",
+          "cameraPermission": "Necesitamos la cámara para hacer fotos y vídeos para el chat."
+        }
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,

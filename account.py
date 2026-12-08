@@ -1,8 +1,10 @@
 """Borrado completo de la cuenta de un cliente (derecho de supresión)."""
 from sqlalchemy.orm import Session
 
+import chat_storage
+
 from models import (
-    Activity, Assignment, EmailCode, FormSend, Message, NotificationLog, Routine, User, WorkoutLog,
+    Activity, Assignment, ChatAttachment, EmailCode, FormSend, Message, NotificationLog, Routine, User, WorkoutLog,
 )
 
 
@@ -36,6 +38,12 @@ def erase_client(db: Session, user: User) -> None:
 
     db.query(Activity).filter(Activity.user_id == uid).delete(synchronize_session=False)
     db.query(FormSend).filter(FormSend.user_id == uid).delete(synchronize_session=False)
+    # Mensajes del chat y sus fotos, vídeos, audios y archivos (también los guardados en Storage)
+    msg_ids = db.query(Message.id).filter((Message.client_id == uid) | (Message.sender_id == uid))
+    paths = [p for (p,) in db.query(ChatAttachment.path).filter(
+        ChatAttachment.message_id.in_(msg_ids), ChatAttachment.path.isnot(None))]
+    db.query(ChatAttachment).filter(ChatAttachment.message_id.in_(msg_ids)).delete(synchronize_session=False)
+    chat_storage.delete(paths)
     db.query(Message).filter((Message.client_id == uid) | (Message.sender_id == uid)).delete(synchronize_session=False)
     db.query(NotificationLog).filter(NotificationLog.user_id == uid).delete(synchronize_session=False)
     db.query(EmailCode).filter(EmailCode.email == user.email).delete(synchronize_session=False)

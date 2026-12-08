@@ -13,7 +13,7 @@ from database import get_db
 import reminders
 from account import erase_client
 from legal import PRIVACY_VERSION
-from models import Activity, Assignment, FormSend, Message, User, WorkoutLog
+from models import Activity, Assignment, ChatAttachment, FormSend, Message, User, WorkoutLog
 from schemas import UserCreate, UserOut, UserUpdate, Token
 
 from auth.auth import (
@@ -348,6 +348,8 @@ def export_my_data(
     activities = db.query(Activity).filter(Activity.user_id == uid).order_by(Activity.started_at).all()
     sends = db.query(FormSend).filter(FormSend.user_id == uid).order_by(FormSend.sent_at).all()
     msgs = db.query(Message).filter(Message.client_id == uid).order_by(Message.id).all()
+    adjuntos = dict(db.query(ChatAttachment.message_id, ChatAttachment.name)
+                    .filter(ChatAttachment.message_id.in_([m.id for m in msgs] or [0])).all())
 
     data = {
         "perfil": {
@@ -397,7 +399,8 @@ def export_my_data(
             {"titulo": s.form.title if s.form else None, "enviado_el": s.sent_at} for s in sends
         ],
         "mensajes_del_chat": [
-            {"fecha": m.created_at, "de": "yo" if m.sender_id == uid else "entrenadora", "texto": m.body}
+            {"fecha": m.created_at, "de": "yo" if m.sender_id == uid else "entrenadora", "texto": m.body,
+             **({"archivo": adjuntos[m.id]} if m.id in adjuntos else {})}
             for m in msgs
         ],
     }

@@ -645,7 +645,51 @@ export async function getMyWorkoutLogs() {
   return data;
 }
 // ── CHAT (cliente ↔ entrenadora) ─────────────────────────────
-export type ChatMessage = { id: number; body: string; created_at: string; mine: boolean; read: boolean };
+export type ChatAttachment = {
+  id: number; kind: 'image' | 'video' | 'audio' | 'file'; name: string; mime: string; size: number;
+  duration_s?: number | null; url: string;
+};
+export type ChatMessage = {
+  id: number; body: string; created_at: string; mine: boolean; read: boolean;
+  attachment?: ChatAttachment | null;
+};
+
+// Dirección completa de un archivo del chat (el servidor da un enlace firmado que caduca en un día)
+export const chatFileUrl = (a: ChatAttachment, download = false) =>
+  `${API_URL}${a.url}${download ? '&download=1' : ''}`;
+
+// Archivo elegido en el móvil (uri) o en la web (blob)
+export type PickedFile = { uri: string; name: string; type: string; blob?: Blob | null };
+
+// Envía una foto, vídeo, nota de voz o archivo. Va como formulario (no JSON), por eso no usa authFetch.
+export async function sendChatAttachment(
+  file: PickedFile,
+  opts: { clientId?: number | null; body?: string; durationS?: number } = {},
+): Promise<ChatMessage> {
+  const form = new FormData();
+  if (file.blob) form.append('file', file.blob, file.name);
+  else form.append('file', { uri: file.uri, name: file.name, type: file.type } as any);
+  if (opts.body) form.append('body', opts.body);
+  if (opts.clientId) form.append('client_id', String(opts.clientId));
+  if (opts.durationS) form.append('duration_s', String(Math.round(opts.durationS)));
+
+  const token = await getToken();
+  let res: Response;
+  try {
+    res = await wakeAwareFetch(`${API_URL}/chat/attachments`, {
+      method: 'POST',
+      headers: { 'ngrok-skip-browser-warning': 'true', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: form,
+    });
+  } catch {
+    throw new Error('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo');
+  }
+  let data: any = {};
+  try { data = await res.json(); } catch {}
+  if (res.status === 401 && token) { await deleteToken(); onUnauthorized?.(); }
+  if (!res.ok) throw new Error(detailToText(data.detail, res.status === 413 ? 'El archivo es demasiado grande' : 'No se pudo enviar el archivo'));
+  return data;
+}
 export type ChatPartner = { id: number | null; name: string; avatar?: string | null; status?: string };
 export type ChatConversation = {
   client_id: number; name: string; avatar?: string | null; status: string; unread: number;

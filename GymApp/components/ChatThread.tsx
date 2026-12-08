@@ -6,11 +6,15 @@ import {
   ActivityIndicator, AppState, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, StyleSheet, Text,
   TextInput, TouchableOpacity, View,
 } from 'react-native';
-import { ChevronLeft, MessageCircle, SendHorizontal } from 'lucide-react-native';
-import { ChatMessage, ChatPartner, getChatMessages, sendChatMessage } from '../services/api';
+import { Camera, ChevronLeft, FileText, ImageIcon, MessageCircle, Mic, Paperclip, SendHorizontal, Video, X } from 'lucide-react-native';
+import { Image } from 'expo-image';
+import { ChatMessage, ChatPartner, getChatMessages, sendChatAttachment, sendChatMessage } from '../services/api';
 import { notify } from '../services/ui';
 import { CardShadow, Colors, Fonts } from '../constants/colors';
 import { Avatar, IconBox } from './ui/kit';
+import AttachmentView, { formatSize } from './chat/AttachmentView';
+import VoiceRecorder from './chat/VoiceRecorder';
+import { Picked, pickDocument, pickFromGallery, takeWithCamera } from './chat/pickers';
 
 const POLL_MS = 4000;
 
@@ -73,6 +77,9 @@ export default function ChatThread({ clientId, onBack, onChange, embedded }: {
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [attach, setAttach] = useState<Picked | null>(null);     // foto/vídeo/archivo a punto de enviar
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [recording, setRecording] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const lastId = useRef(0);
   const busy = useRef(false);
@@ -115,20 +122,50 @@ export default function ChatThread({ clientId, onBack, onChange, embedded }: {
   }, [clientId, loading, error]);
   usePolling(poll, POLL_MS, !loading && !error);
 
+  const added = (m: ChatMessage) => {
+    setMessages(prev => (prev.some(x => x.id === m.id) ? prev : [...prev, m]));
+    lastId.current = Math.max(lastId.current, m.id);
+    onChange?.(); chatChanged();
+  };
+
+  // Envía el texto, o la foto/vídeo/archivo elegido con el texto como pie
   const send = async () => {
     const body = text.trim();
-    if (!body || sending) return;
+    if ((!body && !attach) || sending) return;
     setSending(true);
     try {
-      const m = await sendChatMessage(body, clientId);
+      const m = attach
+        ? await sendChatAttachment(attach, { clientId, body })
+        : await sendChatMessage(body, clientId);
       setText('');
-      setMessages(prev => (prev.some(x => x.id === m.id) ? prev : [...prev, m]));
-      lastId.current = Math.max(lastId.current, m.id);
-      onChange?.(); chatChanged();
+      setAttach(null);
+      added(m);
     } catch (e: any) {
       notify('No se pudo enviar', e.message);
     } finally {
       setSending(false);
+    }
+  };
+
+  const sendVoice = async (file: Picked, durationS: number) => {
+    setRecording(false);
+    setSending(true);
+    try {
+      added(await sendChatAttachment(file, { clientId, durationS }));
+    } catch (e: any) {
+      notify('No se pudo enviar la nota de voz', e.message);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const choose = async (how: 'gallery' | 'camera' | 'document') => {
+    setMenuOpen(false);
+    try {
+      const f = how === 'gallery' ? await pickFromGallery() : how === 'camera' ? await takeWithCamera() : await pickDocument();
+      if (f) setAttach(f);
+    } catch (e: any) {
+      notify('No se pudo abrir', e?.message ?? 'Inténtalo de nuevo');
     }
   };
 
@@ -199,8 +236,10 @@ export default function ChatThread({ clientId, onBack, onChange, embedded }: {
             return (
               <View key={m.id}>
                 {newDay && <Text style={st.day}>{dayLabel(d)}</Text>}
-                <View style={[st.bubble, m.mine ? st.mine : st.theirs, grouped && { marginTop: 3 }]}>
-                  <Text style={st.body} selectable>{m.body}</Text>
+                <View style={[st.bubble, m.mine ? st.mine : st.theirs, grouped && { marginTop: 3 },
+                  !!m.attachment && (m.attachment.kind === 'image' || m.attachment.kind === 'video') && st.mediaBubble]}>
+                  {!!m.attachment && <AttachmentView a={m.attachment} mine={m.mine} />}
+                  {!!m.body && <Text style={[st.body, !!m.attachment && { paddingHorizontal: 4 }]} selectable>{m.body}</Text>}
                   <Text style={[st.time, m.mine && { color: '#4F5410' }]}>{hhmm(d)}</Text>
                 </View>
                 {m === lastMine && (
@@ -212,31 +251,101 @@ export default function ChatThread({ clientId, onBack, onChange, embedded }: {
         </ScrollView>
       )}
 
+      {/* Lo elegido para enviar (foto, vídeo o archivo), con el texto como pie */}
+      {!!attach && !recording && (
+        <View style={st.preview}>
+          {attach.kind === 'image' && attach.previewUri
+            ? <Image source={{ uri: attach.previewUri }} style={st.previewThumb} contentFit="cover" />
+            : (
+              <View style={[st.previewThumb, { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primaryLight }]}>
+                {attach.kind === 'video' ? <Video size={22} color={Colors.ink} /> : <FileText size={22} color={Colors.ink} />}
+              </View>
+            )}
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={st.previewName} numberOfLines={1}>
+              {attach.kind === 'image' ? 'Foto' : attach.kind === 'video' ? 'Vídeo' : attach.name}
+            </Text>
+            <Text style={st.previewMeta} numberOfLines={1}>
+              {attach.size ? formatSize(attach.size) : ''}{attach.size ? ' · ' : ''}Puedes añadir un texto
+            </Text>
+          </View>
+          <TouchableOpacity onPress={() => setAttach(null)} disabled={sending} hitSlop={8} style={st.previewX}
+            accessibilityRole="button" accessibilityLabel="Quitar archivo">
+            <X size={18} color={Colors.ink} />
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Menú del clip: qué se quiere enviar */}
+      {menuOpen && (
+        <View style={st.menu}>
+          <MenuItem icon={<ImageIcon size={20} color={Colors.ink} />} label="Foto o vídeo" onPress={() => choose('gallery')} />
+          {Platform.OS !== 'web' && <MenuItem icon={<Camera size={20} color={Colors.ink} />} label="Cámara" onPress={() => choose('camera')} />}
+          <MenuItem icon={<FileText size={20} color={Colors.ink} />} label="Documento" onPress={() => choose('document')} />
+        </View>
+      )}
+
       {/* Caja para escribir */}
       <View style={st.composer}>
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder={isClient ? 'Escribe a tu entrenadora…' : 'Escribe un mensaje…'}
-          placeholderTextColor={Colors.textMuted}
-          style={[st.input, Platform.OS === 'web' && ({ outlineStyle: 'none' } as any)]}
-          multiline
-          maxLength={2000}
-          onKeyPress={onKeyPress}
-          editable={!loading && !error}
-          accessibilityLabel="Mensaje"
-        />
-        <TouchableOpacity
-          onPress={send}
-          disabled={!text.trim() || sending}
-          accessibilityRole="button"
-          accessibilityLabel="Enviar mensaje"
-          style={[st.sendBtn, (!text.trim() || sending) && { opacity: 0.45 }]}
-        >
-          {sending ? <ActivityIndicator color={Colors.ink} /> : <SendHorizontal size={20} color={Colors.ink} />}
-        </TouchableOpacity>
+        {recording ? (
+          <VoiceRecorder onCancel={() => setRecording(false)} onDone={sendVoice} />
+        ) : (
+          <>
+            <TouchableOpacity
+              onPress={() => setMenuOpen(o => !o)}
+              disabled={loading || !!error || sending}
+              accessibilityRole="button"
+              accessibilityLabel="Adjuntar foto, vídeo o documento"
+              style={[st.iconBtn, menuOpen && { backgroundColor: Colors.primaryLight }]}
+            >
+              {menuOpen ? <X size={21} color={Colors.ink} /> : <Paperclip size={21} color={Colors.ink} />}
+            </TouchableOpacity>
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              placeholder={attach ? 'Añade un texto (opcional)…' : isClient ? 'Escribe a tu entrenadora…' : 'Escribe un mensaje…'}
+              placeholderTextColor={Colors.textMuted}
+              style={[st.input, Platform.OS === 'web' && ({ outlineStyle: 'none' } as any)]}
+              multiline
+              maxLength={2000}
+              onKeyPress={onKeyPress}
+              editable={!loading && !error}
+              accessibilityLabel="Mensaje"
+            />
+            {text.trim() || attach || sending ? (
+              <TouchableOpacity
+                onPress={send}
+                disabled={sending}
+                accessibilityRole="button"
+                accessibilityLabel="Enviar mensaje"
+                style={[st.sendBtn, sending && { opacity: 0.6 }]}
+              >
+                {sending ? <ActivityIndicator color={Colors.ink} /> : <SendHorizontal size={20} color={Colors.ink} />}
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() => { setMenuOpen(false); setRecording(true); }}
+                disabled={loading || !!error}
+                accessibilityRole="button"
+                accessibilityLabel="Grabar nota de voz"
+                style={st.sendBtn}
+              >
+                <Mic size={20} color={Colors.ink} />
+              </TouchableOpacity>
+            )}
+          </>
+        )}
       </View>
     </KeyboardAvoidingView>
+  );
+}
+
+function MenuItem({ icon, label, onPress }: { icon: React.ReactNode; label: string; onPress: () => void }) {
+  return (
+    <TouchableOpacity onPress={onPress} style={st.menuItem} accessibilityRole="button">
+      <View style={st.menuIcon}>{icon}</View>
+      <Text style={st.menuText}>{label}</Text>
+    </TouchableOpacity>
   );
 }
 
@@ -274,5 +383,22 @@ const st = StyleSheet.create({
     backgroundColor: Colors.background, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12,
     fontSize: 15, fontFamily: Fonts.regular, color: Colors.ink,
   },
+  mediaBubble: { paddingHorizontal: 5, paddingTop: 5 },
+  iconBtn: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F2EC' },
+  preview: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 12, marginBottom: 8, padding: 10,
+    borderRadius: 18, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
+  },
+  previewThumb: { width: 52, height: 52, borderRadius: 12 },
+  previewName: { fontSize: 14, fontFamily: Fonts.bold, color: Colors.ink },
+  previewMeta: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.textSecondary, marginTop: 2 },
+  previewX: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#F1F2EC', alignItems: 'center', justifyContent: 'center' },
+  menu: {
+    marginHorizontal: 12, marginBottom: 8, padding: 6, borderRadius: 18, backgroundColor: Colors.surface,
+    borderWidth: 1, borderColor: Colors.border, alignSelf: 'flex-start', minWidth: 220, ...CardShadow,
+  },
+  menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 12 },
+  menuIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: Colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  menuText: { fontSize: 14.5, fontFamily: Fonts.semibold, color: Colors.ink },
   sendBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' },
 });

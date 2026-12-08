@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, Float, ForeignKey, Date, DateTime, Boolean, Index, UniqueConstraint, func, true
+from sqlalchemy import Column, Integer, String, Text, Float, LargeBinary, ForeignKey, Date, DateTime, Boolean, Index, UniqueConstraint, func, true
 from sqlalchemy.orm import relationship
 from database import Base
 from timeutil import utcnow
@@ -302,3 +302,20 @@ class Message(Base):
     body       = Column(Text, nullable=False)
     created_at = Column(DateTime, nullable=False, default=utcnow)
     read_at    = Column(DateTime, nullable=True)
+
+
+class ChatAttachment(Base):
+    """Foto, vídeo, nota de voz o archivo de un mensaje del chat (uno por mensaje).
+    storage: "supabase" (el archivo está en Supabase Storage, en `path`) o "db" (está en `data`)."""
+    __tablename__ = "chat_attachments"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    message_id = Column(Integer, ForeignKey("messages.id", ondelete="CASCADE"), unique=True, nullable=False)
+    kind       = Column(String, nullable=False)          # "image" | "video" | "audio" | "file"
+    name       = Column(String, nullable=False)
+    mime       = Column(String, nullable=False)
+    size       = Column(Integer, nullable=False)
+    duration_s = Column(Integer, nullable=True)          # notas de voz
+    storage    = Column(String, nullable=False)
+    path       = Column(String, nullable=True)
+    data       = Column(LargeBinary, nullable=True)

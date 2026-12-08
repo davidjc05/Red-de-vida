@@ -161,9 +161,9 @@ def test_la_migracion_base_no_se_puede_deshacer(motor):
         cfg.attributes["connection"] = c
         with pytest.raises(RuntimeError, match="no se puede deshacer"):
             command.downgrade(cfg, "base")
-    # Las tablas de la base siguen ahí. (messages es de la migración 0004, cuyo paso atrás sí la
+    # Las tablas de la base siguen ahí. (messages y chat_attachments son de las migraciones 0004 y 0006, cuyo paso atrás sí las
     # quita antes de llegar a la 0001, y SQLite no puede deshacer ese paso.)
-    assert set(inspect(motor).get_table_names()) >= TABLAS - {"messages"}
+    assert set(inspect(motor).get_table_names()) >= TABLAS - {"messages", "chat_attachments"}
 
 
 
