@@ -14,7 +14,14 @@
     <meta name="apple-mobile-web-app-title" content="Red de Vida" />
     <style id="expo-reset">
       html, body { height: 100%; }
+      /* Que el móvil no agrande el texto por su cuenta al girar la pantalla */
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       body { overflow: hidden; margin: 0; }
+      /* En móviles y tablets, las casillas de escribir con letra de al menos 16px:
+         si es más pequeña, el iPhone se acerca solo al tocarlas y la web se queda con zoom */
+      @media (pointer: coarse), (max-width: 820px) {
+        input, textarea, select { font-size: 16px !important; }
+      }
       #root { display: flex; height: 100%; flex: 1; }
       /* Se ve al instante, antes de que cargue el JavaScript; desaparece solo al montarse la app */
       #root:empty { align-items: center; justify-content: center; font-family: system-ui, sans-serif; color: #3B6D11; font-size: 16px; }
