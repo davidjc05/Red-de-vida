@@ -1,4 +1,5 @@
-// Versión NATIVA (iOS/Android): mapa real con react-native-maps.
+// Versión iOS: mapa real con react-native-maps (Apple Maps, no necesita clave).
+// En Android y en la web se usa RouteMap.tsx (la ruta dibujada, sin necesitar clave de Google Maps).
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import MapView, { Polyline, Marker } from 'react-native-maps';

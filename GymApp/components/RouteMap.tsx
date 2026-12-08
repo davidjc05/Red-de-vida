@@ -1,5 +1,5 @@
-// Versión WEB del mapa: react-native-maps no funciona en web, así que se dibuja la ruta en SVG.
-// En iOS/Android Metro usa automáticamente RouteMap.native.tsx (mapa real).
+// Versión WEB y ANDROID del mapa: la ruta se dibuja en SVG (en Android así no hace falta clave de Google Maps).
+// En iOS Metro usa automáticamente RouteMap.ios.tsx (mapa real de Apple).
 import React from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import Svg, { Polyline, Circle } from 'react-native-svg';
